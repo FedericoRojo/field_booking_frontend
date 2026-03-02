@@ -1,0 +1,5 @@
+{
+  "name": "Sports Field Booking",
+  "description": "A booking application for sports fields like F5 football and padel, with client and admin views.",
+  "requestFramePermissions": []
+}

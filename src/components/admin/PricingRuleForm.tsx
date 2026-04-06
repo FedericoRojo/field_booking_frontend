@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { FieldType } from '../../models';
+import { FieldType, PricingRule } from '../../models';
 import { fieldService } from '../../services/fieldService';
 import { pricingRuleService } from '../../services/pricingRuleService';
 import { X } from 'lucide-react';
@@ -7,6 +7,8 @@ import { X } from 'lucide-react';
 interface Props {
   onClose: () => void;
   onSuccess: () => void;
+  initialRule?: PricingRule;
+  onDelete?: (id: number) => Promise<void>;
 }
 
 const DAYS_OF_WEEK = [
@@ -19,16 +21,20 @@ const DAYS_OF_WEEK = [
   { id: 7, name: 'Sun' },
 ];
 
-export default function PricingRuleForm({ onClose, onSuccess }: Props) {
+export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDelete }: Props) {
   const [fieldTypes, setFieldTypes] = useState<FieldType[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const [selectedFieldTypeId, setSelectedFieldTypeId] = useState<number | ''>('');
-  const [selectedDays, setSelectedDays] = useState<number[]>([]);
-  const [startTime, setStartTime] = useState('08:00');
-  const [endTime, setEndTime] = useState('12:00');
-  const [pricePerSlot, setPricePerSlot] = useState('');
+  const [selectedFieldTypeId, setSelectedFieldTypeId] = useState<number | ''>(initialRule?.field_type_id ?? '');
+  const [selectedDays, setSelectedDays] = useState<number[]>(initialRule ? [initialRule.day_of_week] : []);
+  const [startTime, setStartTime] = useState(initialRule?.start_time.substring(0, 5) ?? '08:00');
+  const [endTime, setEndTime] = useState(initialRule?.end_time.substring(0, 5) ?? '12:00');
+  const [discountPercentage, setDiscountPercentage] = useState(
+    initialRule ? String(initialRule.discount_percentage) : '',
+  );
+
+  const isEditMode = Boolean(initialRule);
 
   useEffect(() => {
     const loadFieldTypes = async () => {
@@ -44,6 +50,11 @@ export default function PricingRuleForm({ onClose, onSuccess }: Props) {
   }, []);
 
   const toggleDay = (dayId: number) => {
+    if (isEditMode) {
+      setSelectedDays([dayId]);
+      return;
+    }
+
     setSelectedDays((prev) =>
       prev.includes(dayId) ? prev.filter((day) => day !== dayId) : [...prev, dayId],
     );
@@ -62,30 +73,62 @@ export default function PricingRuleForm({ onClose, onSuccess }: Props) {
       return;
     }
 
+    if (isEditMode && selectedDays.length !== 1) {
+      alert('Select exactly one day');
+      return;
+    }
+
     if (startTime >= endTime) {
       alert('Start time must be before end time');
       return;
     }
 
-    if (!pricePerSlot || Number(pricePerSlot) <= 0) {
-      alert('Price per slot must be greater than 0');
+    if (!discountPercentage || Number(discountPercentage) < 0 || Number(discountPercentage) > 100) {
+      alert('Discount percentage must be between 0 and 100');
       return;
     }
 
     setSubmitting(true);
     try {
-      await pricingRuleService.createBulkPricingRules({
-        field_type_id: Number(selectedFieldTypeId),
-        day_of_week: selectedDays,
-        start_time: startTime,
-        end_time: endTime,
-        price_per_slot: Number(pricePerSlot),
-      });
+      
+      if (initialRule) {
+        await pricingRuleService.updatePricingRule(initialRule.id, {
+          field_type_id: Number(selectedFieldTypeId),
+          day_of_week: selectedDays[0],
+          start_time: startTime,
+          end_time: endTime,
+          discount_percentage: Number(discountPercentage),
+        });
+      } else {
+        await pricingRuleService.createBulkPricingRules({
+          field_type_id: Number(selectedFieldTypeId),
+          day_of_week: selectedDays,
+          start_time: startTime,
+          end_time: endTime,
+          discount_percentage: Number(discountPercentage),
+        });
+      }
 
       onSuccess();
     } catch (error) {
       console.error(error);
-      alert('Failed to create pricing rule');
+      alert(initialRule ? 'Failed to update pricing rule' : 'Failed to create pricing rule');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!initialRule || !onDelete) return;
+    if (!window.confirm('Delete this pricing rule?')) return;
+
+    setSubmitting(true);
+    try {
+      await onDelete(initialRule.id);
+      onSuccess();
+    } catch (error) {
+      console.error(error);
+      alert('Failed to delete pricing rule');
     } finally {
       setSubmitting(false);
     }
@@ -100,9 +143,11 @@ export default function PricingRuleForm({ onClose, onSuccess }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden mb-8">
+    <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden">
       <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
-        <h2 className="text-xl font-bold text-stone-900">Add Pricing Rule</h2>
+        <h2 className="text-xl font-bold text-stone-900">
+          {isEditMode ? 'Edit Pricing Rule' : 'Add Pricing Rule'}
+        </h2>
         <button
           onClick={onClose}
           className="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-200 rounded-lg transition-colors"
@@ -176,34 +221,60 @@ export default function PricingRuleForm({ onClose, onSuccess }: Props) {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">Price per Slot</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Discount Percentage</label>
           <input
             type="number"
             required
-            min={1}
+            min={0}
+            max={100}
             step={1}
-            value={pricePerSlot}
-            onChange={(event) => setPricePerSlot(event.target.value)}
+            value={discountPercentage}
+            onChange={(event) => setDiscountPercentage(event.target.value)}
             className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-            placeholder="e.g. 60"
+            placeholder="e.g. 15"
           />
         </div>
 
-        <div className="pt-4 border-t border-stone-200 flex justify-end">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-          >
-            {submitting ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Saving...
-              </>
-            ) : (
-              'Save Pricing Rule'
+        <div className="pt-4 border-t border-stone-200 flex justify-between items-center">
+          <div>
+            {isEditMode && onDelete && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={submitting}
+                className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-100 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
+              >
+                Delete
+              </button>
             )}
-          </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+            >
+              {submitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  Saving...
+                </>
+              ) : isEditMode ? (
+                'Save Changes'
+              ) : (
+                'Save Pricing Rule'
+              )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

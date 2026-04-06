@@ -1,11 +1,14 @@
-import { Field, FieldType } from '../models';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+import { Field, FieldType, FieldTypeDurationPrice } from '../models';
+import { authorizedFetch } from './authFetch';
 
 type CreateFieldTypeInput = {
   name: string;
-  price_per_slot: number;
+};
+
+type CreateFieldTypeDurationPriceInput = {
+  field_type_id: number;
   slot_duration_minutes: number;
+  price_per_slot: number;
 };
 
 type CreateFieldInput = {
@@ -15,40 +18,18 @@ type CreateFieldInput = {
 
 type UpdateFieldTypeInput = Partial<CreateFieldTypeInput>;
 type UpdateFieldInput = Partial<CreateFieldInput>;
-
-function getAuthToken(): string {
-  const token = localStorage.getItem('auth_token');
-  if (!token) {
-    throw new Error('Missing auth token. Please log in again.');
-  }
-  return token.replace(/^Bearer\s+/i, '');
-}
-
-async function authorizedFetch(path: string, init: RequestInit = {}) {
-  const token = getAuthToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...(init.headers ?? {}),
-    },
-  });
-
-  const payload = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const message = payload?.error || payload?.message || 'Request failed';
-    throw new Error(message);
-  }
-
-  return payload;
-}
+type UpdateFieldTypeDurationPriceInput = Partial<CreateFieldTypeDurationPriceInput>;
 
 export const fieldService = {
   async getFieldTypes(): Promise<FieldType[]> {
     const data = await authorizedFetch('/field-type', { method: 'GET' });
     return data as FieldType[];
+  },
+
+  async getFieldTypeDurationPrices(fieldTypeId?: number): Promise<FieldTypeDurationPrice[]> {
+    const query = fieldTypeId ? `?${new URLSearchParams({ field_type_id: String(fieldTypeId) }).toString()}` : '';
+    const data = await authorizedFetch(`/field-type-duration-price${query}`, { method: 'GET' });
+    return data as FieldTypeDurationPrice[];
   },
 
   async getFields(): Promise<(Field & { fieldType: FieldType })[]> {
@@ -77,6 +58,15 @@ export const fieldService = {
     return created as FieldType;
   },
 
+  async createFieldTypeDurationPrice(data: CreateFieldTypeDurationPriceInput): Promise<FieldTypeDurationPrice> {
+    const created = await authorizedFetch('/field-type-duration-price', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+
+    return created as FieldTypeDurationPrice;
+  },
+
   async createField(data: CreateFieldInput): Promise<Field> {
     const created = await authorizedFetch('/field', {
       method: 'POST',
@@ -95,8 +85,23 @@ export const fieldService = {
     return updated as FieldType;
   },
 
+  async updateFieldTypeDurationPrice(id: number, data: UpdateFieldTypeDurationPriceInput): Promise<FieldTypeDurationPrice> {
+    const updated = await authorizedFetch(`/field-type-duration-price/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+
+    return updated as FieldTypeDurationPrice;
+  },
+
   async deleteFieldType(id: number): Promise<void> {
     await authorizedFetch(`/field-type/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async deleteFieldTypeDurationPrice(id: number): Promise<void> {
+    await authorizedFetch(`/field-type-duration-price/${id}`, {
       method: 'DELETE',
     });
   },

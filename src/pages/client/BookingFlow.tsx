@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { bookingService } from "../../services/bookingService";
 import {
+  BookingIntervalOption,
+  Field,
   FieldType,
-  TimeSlot,
+  FieldTypeDurationPrice,
   TimeSlotStatusEnum,
   Reservation,
 } from "../../models";
@@ -16,6 +18,7 @@ import {
   Calendar as CalendarIcon,
   CreditCard,
 } from "lucide-react";
+import { fieldService } from "../../services/fieldService";
 
 export default function BookingFlow() {
   const { user } = useAuth();
@@ -24,15 +27,16 @@ export default function BookingFlow() {
   const [step, setStep] = useState(1);
   const [fieldTypes, setFieldTypes] = useState<FieldType[]>([]);
   const [selectedType, setSelectedType] = useState<FieldType | null>(null);
-  const [selectedFieldId, setSelectedFieldId] = useState<number | null>(null);
+  const [availableFields, setAvailableFields] = useState<Field[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(startOfDay(new Date()));
+  const [durationPrices, setDurationPrices] = useState<FieldTypeDurationPrice[]>([]);
+  const [selectedDurationMinutes, setSelectedDurationMinutes] = useState<number>(60);
 
-  const [timeSlots, setTimeSlots] = useState<
-    (TimeSlot & { status: TimeSlotStatusEnum; price: number })[]
-  >([]);
-  const [selectedSlot, setSelectedSlot] = useState<
-    (TimeSlot & { status: TimeSlotStatusEnum; price: number }) | null
-  >(null);
+  const [slotsByField, setSlotsByField] = useState<Record<number, BookingIntervalOption[]>>({});
+  const [selectedSlot, setSelectedSlot] = useState<(BookingIntervalOption & {
+    field_id: number;
+    field_name: string;
+  }) | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [reservation, setReservation] = useState<Reservation | null>(null);
@@ -54,17 +58,47 @@ export default function BookingFlow() {
 
   const loadTimeSlotsForDate = async (
     date: Date,
-    fieldIdOverride?: number,
+    fieldsOverride?: Field[],
+    durationPricesOverride?: FieldTypeDurationPrice[],
+    durationOverride?: number,
   ) => {
-    const fieldId = fieldIdOverride ?? selectedFieldId;
-    if (!fieldId) {
-      setTimeSlots([]);
+    const fieldsToUse = fieldsOverride ?? availableFields;
+    const durationRows = durationPricesOverride ?? durationPrices;
+
+    if (!selectedType || fieldsToUse.length === 0) {
+      setSlotsByField({});
       return;
     }
 
     setSelectedSlot(null);
-    const slots = await bookingService.getTimeSlots(fieldId, date);
-    setTimeSlots(slots);
+    const selectedDurationPrice = durationRows.find(
+      (durationPrice) => durationPrice.slot_duration_minutes === (durationOverride ?? selectedDurationMinutes),
+    );
+
+    if (!selectedDurationPrice) {
+      setSlotsByField({});
+      return;
+    }
+
+    const entries = await Promise.all(
+      fieldsToUse.map(async (field) => {
+        const slots = await bookingService.getBookableIntervals(
+          field.id,
+          selectedType.id,
+          date,
+          selectedDurationPrice.slot_duration_minutes,
+          selectedDurationPrice.price_per_slot,
+        );
+        return [field.id, slots] as const;
+      }),
+    );
+
+    const nextSlotsByField: Record<number, BookingIntervalOption[]> = {};
+    for (const [fieldId, slots] of entries) {
+      nextSlotsByField[fieldId] = slots;
+    }
+
+    setSlotsByField(nextSlotsByField);
   };
 
   const handleSelectType = async (type: FieldType) => {
@@ -73,14 +107,24 @@ export default function BookingFlow() {
     setLoading(true);
     setSelectedDate(startOfDay(new Date()));
 
+    const availableDurationPrices = await fieldService.getFieldTypeDurationPrices(type.id);
+    const sortedDurationPrices = [...availableDurationPrices].sort(
+      (left, right) => left.slot_duration_minutes - right.slot_duration_minutes,
+    );
+    setDurationPrices(sortedDurationPrices);
+
+    const firstDuration = sortedDurationPrices[0]?.slot_duration_minutes ?? 60;
+    setSelectedDurationMinutes(firstDuration);
+
     const fields = await bookingService.getFieldsByType(type.id);
-    if (fields.length > 0) {
-      setSelectedFieldId(fields[0].id);
-      await loadTimeSlotsForDate(startOfDay(new Date()), fields[0].id);
+    setAvailableFields(fields);
+
+    if (fields.length > 0 && sortedDurationPrices.length > 0) {
+      await loadTimeSlotsForDate(startOfDay(new Date()), fields, sortedDurationPrices, firstDuration);
     } else {
-      setSelectedFieldId(null);
-      setTimeSlots([]);
+      setSlotsByField({});
     }
+
     setLoading(false);
   };
 
@@ -95,26 +139,42 @@ export default function BookingFlow() {
     }
   };
 
-  const handleSelectSlot = (
-    slot: TimeSlot & { status: TimeSlotStatusEnum; price: number },
-  ) => {
+  const handleSelectSlot = (slot: BookingIntervalOption, field: Field) => {
     const slotStart = parseISO(slot.start_datetime);
     if (slot.status === TimeSlotStatusEnum.OPEN && slotStart > new Date()) {
-      setSelectedSlot(slot);
+      setSelectedSlot({
+        ...slot,
+        field_id: field.id,
+        field_name: field.name,
+      });
       setStep(3);
+    }
+  };
+
+  const handleChangeDuration = async (durationMinutes: number) => {
+    setSelectedDurationMinutes(durationMinutes);
+    setLoading(true);
+    try {
+      await loadTimeSlotsForDate(selectedDate, undefined, undefined, durationMinutes);
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleConfirm = async () => {
     if (!selectedSlot || !user) return;
     if (parseISO(selectedSlot.start_datetime) <= new Date()) {
-      alert("This timeslot has already passed");
+      alert("This interval has already passed");
       setStep(2);
       return;
     }
     setLoading(true);
     try {
-      const res = await bookingService.createReservation(selectedSlot.id);
+      const res = await bookingService.createReservation({
+        field_id: selectedSlot.field_id,
+        start_datetime: selectedSlot.start_datetime,
+        end_datetime: selectedSlot.end_datetime,
+      });
       setReservation(res);
       setStep(4);
     } catch (e) {
@@ -123,6 +183,59 @@ export default function BookingFlow() {
       setLoading(false);
     }
   };
+
+  const fieldSlotsWithBounds = Object.entries(slotsByField)
+    .flatMap(([fieldId, slots]) =>
+      slots.map((slot) => ({
+        ...slot,
+        fieldId: Number(fieldId),
+        startMs: parseISO(slot.start_datetime).getTime(),
+        endMs: parseISO(slot.end_datetime).getTime(),
+      })),
+    )
+    .filter((slot) => !Number.isNaN(slot.startMs) && !Number.isNaN(slot.endMs) && slot.endMs > slot.startMs)
+    .sort((left, right) => left.startMs - right.startMs || left.endMs - right.endMs);
+
+  const minStartMs = fieldSlotsWithBounds.length > 0 ? fieldSlotsWithBounds[0].startMs : null;
+  const maxEndMs = fieldSlotsWithBounds.length > 0 ? fieldSlotsWithBounds[fieldSlotsWithBounds.length - 1].endMs : null;
+
+  const boundaryPointsMs = Array.from(
+    new Set(fieldSlotsWithBounds.flatMap((slot) => [slot.startMs, slot.endMs])),
+  ).sort((left, right) => left - right);
+
+  const boundaryDiffsMs: number[] = [];
+  for (let index = 1; index < boundaryPointsMs.length; index += 1) {
+    const diff = boundaryPointsMs[index] - boundaryPointsMs[index - 1];
+    if (diff > 0) {
+      boundaryDiffsMs.push(diff);
+    }
+  }
+
+  const defaultStepMs = 30 * 60 * 1000;
+  const stepMs = boundaryDiffsMs.length > 0 ? Math.min(...boundaryDiffsMs) : defaultStepMs;
+
+  const timelineMs: number[] = [];
+  if (minStartMs !== null && maxEndMs !== null) {
+    for (let cursor = minStartMs; cursor < maxEndMs; cursor += stepMs) {
+      timelineMs.push(cursor);
+    }
+  }
+
+  const slotsByFieldAndStart = new Map<number, Map<number, (typeof fieldSlotsWithBounds)[number]>>();
+  for (const field of availableFields) {
+    slotsByFieldAndStart.set(field.id, new Map());
+  }
+  for (const slot of fieldSlotsWithBounds) {
+    const byStart = slotsByFieldAndStart.get(slot.fieldId);
+    if (byStart) {
+      byStart.set(slot.startMs, slot);
+    }
+  }
+
+  const occupiedRowsByField = new Map<number, Set<number>>();
+  for (const field of availableFields) {
+    occupiedRowsByField.set(field.id, new Set());
+  }
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -191,11 +304,11 @@ export default function BookingFlow() {
                     <div className="mt-4 flex items-center gap-4 text-sm text-stone-500">
                       <span className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />{" "}
-                        {type.slot_duration_minutes} min
+                        Multiple durations
                       </span>
                       <span className="flex items-center gap-1">
                         <CreditCard className="w-4 h-4" /> From $
-                        {type.price_per_slot}
+                        variable
                       </span>
                     </div>
                   </button>
@@ -213,14 +326,29 @@ export default function BookingFlow() {
                   <button
                     onClick={() => {
                       setStep(1);
-                      setSelectedFieldId(null);
+                      setAvailableFields([]);
                       setSelectedDate(startOfDay(new Date()));
-                      setTimeSlots([]);
+                      setDurationPrices([]);
+                      setSlotsByField({});
                     }}
                     className="text-sm text-emerald-600 font-medium hover:underline"
                   >
                     Change Sport
                   </button>
+                </div>
+
+                <div className="mb-3">
+                  <select
+                    value={selectedDurationMinutes}
+                    onChange={(e) => handleChangeDuration(Number(e.target.value))}
+                    className="px-3 py-2 rounded-lg border border-stone-300 text-sm text-stone-700"
+                  >
+                    {durationPrices.map((durationPrice) => (
+                      <option key={durationPrice.id} value={durationPrice.slot_duration_minutes}>
+                        {durationPrice.slot_duration_minutes} min (${durationPrice.price_per_slot})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 mb-6">
@@ -259,48 +387,97 @@ export default function BookingFlow() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                  {timeSlots.map((slot) => {
-                    const start = parseISO(slot.start_datetime);
-                    const end = parseISO(slot.end_datetime);
-                    const isPast = start <= new Date();
-                    const isOpen = slot.status === TimeSlotStatusEnum.OPEN;
-                    const isSelectable = isOpen && !isPast;
+                <div className="overflow-x-auto border border-stone-200 rounded-xl">
+                  {availableFields.length > 0 && timelineMs.length > 0 ? (
+                    <table className="w-full min-w-[700px] border-collapse">
+                      <thead>
+                        <tr className="bg-stone-50 border-b border-stone-200">
+                          <th className="text-left p-3 text-xs font-semibold text-stone-500 border-r border-stone-200 w-28">
+                            Time
+                          </th>
+                          {availableFields.map((field) => (
+                            <th key={field.id} className="text-left p-3 text-xs font-semibold text-stone-500 border-r border-stone-200 last:border-r-0">
+                              {field.name}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {timelineMs.map((timeMs, rowIndex) => {
+                          const rowEndMs = Math.min(timeMs + stepMs, maxEndMs ?? (timeMs + stepMs));
 
-                    return (
-                      <button
-                        key={slot.id}
-                        disabled={!isSelectable}
-                        onClick={() => handleSelectSlot(slot)}
-                        className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${
-                          isSelectable
-                            ? "border-stone-200 hover:border-emerald-500 hover:bg-emerald-50 cursor-pointer"
-                            : "border-stone-100 bg-stone-50 opacity-50 cursor-not-allowed"
-                        }`}
-                      >
-                        <span
-                          className={`text-lg font-bold ${isOpen ? "text-stone-900" : "text-stone-400"}`}
-                        >
-                          {format(start, "HH:mm")}
-                        </span>
-                        <span className="text-xs text-stone-500 mt-1">
-                          {format(start, "HH:mm")} - {format(end, "HH:mm")}
-                        </span>
-                        {isSelectable && (
-                          <span className="mt-2 text-sm font-semibold text-emerald-600">
-                            ${slot.price}
-                          </span>
-                        )}
-                        {!isSelectable && (
-                          <span className="mt-2 text-xs font-medium text-stone-400 uppercase tracking-wider">
-                            {isPast ? "PAST" : slot.status}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                  {timeSlots.length === 0 && (
-                    <div className="col-span-full text-center py-8 text-stone-500">
+                          return (
+                            <tr key={timeMs} className="border-b border-stone-100 last:border-b-0">
+                              <td className="p-3 text-sm text-stone-600 font-mono border-r border-stone-100 align-top">
+                                {format(new Date(timeMs), "HH:mm")}
+                                <div className="text-xs text-stone-400 mt-1">
+                                  - {format(new Date(rowEndMs), "HH:mm")}
+                                </div>
+                              </td>
+
+                              {availableFields.map((field) => {
+                                const occupied = occupiedRowsByField.get(field.id);
+                                if (!occupied) {
+                                  return null;
+                                }
+
+                                if (occupied.has(rowIndex)) {
+                                  return null;
+                                }
+
+                                const slot = slotsByFieldAndStart.get(field.id)?.get(timeMs);
+                                let rowSpan = 1;
+
+                                if (slot) {
+                                  const durationMs = slot.endMs - slot.startMs;
+                                  const estimatedRowSpan = Math.max(1, Math.ceil(durationMs / stepMs));
+                                  rowSpan = Math.min(estimatedRowSpan, timelineMs.length - rowIndex);
+
+                                  for (let i = 1; i < rowSpan; i += 1) {
+                                    occupied.add(rowIndex + i);
+                                  }
+                                }
+
+                                const slotCardMinHeight = `${Math.max(56, rowSpan * 56)}px`;
+
+                                if (!slot) {
+                                  return (
+                                    <td key={`${field.id}-${timeMs}`} rowSpan={rowSpan} className="p-2 border-r border-stone-100 last:border-r-0 align-top">
+                                      <div style={{ minHeight: slotCardMinHeight }} className="rounded-lg bg-stone-50 text-stone-300 text-xs flex items-center justify-center">
+                                        -
+                                      </div>
+                                    </td>
+                                  );
+                                }
+
+                                const isPast = slot.startMs <= Date.now();
+                                const isOpen = slot.status === TimeSlotStatusEnum.OPEN;
+                                const isSelectable = isOpen && !isPast;
+
+                                return (
+                                  <td key={`${field.id}-${timeMs}`} rowSpan={rowSpan} className="p-2 border-r border-stone-100 last:border-r-0 align-top">
+                                    <button
+                                      style={{ minHeight: slotCardMinHeight }}
+                                      disabled={!isSelectable}
+                                      onClick={() => handleSelectSlot(slot, field)}
+                                      className={`w-full rounded-lg border text-sm font-semibold transition-colors ${
+                                        isSelectable
+                                          ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                          : "border-stone-200 bg-stone-50 text-stone-400 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      {isSelectable ? `$${slot.price}` : isPast ? "PAST" : slot.status}
+                                    </button>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div className="text-center py-8 text-stone-500">
                       No slots available for {format(selectedDate, "EEEE, MMMM d")}.
                     </div>
                   )}
@@ -324,7 +501,7 @@ export default function BookingFlow() {
                           Sport & Field
                         </p>
                         <p className="text-base font-semibold text-stone-900">
-                          {selectedType.name}
+                          {selectedType.name} - {selectedSlot.field_name}
                         </p>
                       </div>
                     </div>
@@ -398,8 +575,11 @@ export default function BookingFlow() {
                   onClick={() => {
                     setStep(1);
                     setSelectedType(null);
+                    setAvailableFields([]);
                     setSelectedSlot(null);
                     setReservation(null);
+                    setSlotsByField({});
+                    setDurationPrices([]);
                   }}
                   className="py-3 px-6 rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 transition-colors"
                 >

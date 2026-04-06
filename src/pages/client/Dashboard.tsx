@@ -13,6 +13,7 @@ import {
   Calendar,
   Clock,
   MapPin,
+  DollarSign,
   XCircle,
   CheckCircle2,
   AlertCircle,
@@ -32,8 +33,8 @@ export default function ClientDashboard() {
     // Sort by date descending
     data.sort(
       (a, b) =>
-        new Date(b.timeSlot.start_datetime).getTime() -
-        new Date(a.timeSlot.start_datetime).getTime(),
+        new Date(b.start_datetime).getTime() -
+        new Date(a.start_datetime).getTime(),
     );
     setReservations(data);
     setLoading(false);
@@ -95,6 +96,12 @@ export default function ClientDashboard() {
     }
   };
 
+  const formatTurnPrice = (value: number) => {
+    const normalized = Number(value);
+    if (!Number.isFinite(normalized)) return "-";
+    return `$${normalized.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  };
+
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
@@ -123,8 +130,8 @@ export default function ClientDashboard() {
       ) : (
         <div className="space-y-4">
           {reservations.map((res) => {
-            const start = parseISO(res.timeSlot.start_datetime);
-            const end = parseISO(res.timeSlot.end_datetime);
+            const start = parseISO(res.start_datetime);
+            const end = parseISO(res.end_datetime);
             const isUpcoming =
               start > new Date() &&
               res.status !== ReservationStatusEnum.CANCELLED;
@@ -161,6 +168,10 @@ export default function ClientDashboard() {
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-stone-400" />
                       {res.field.name}
+                    </div>
+                    <div className="flex items-center gap-2 font-semibold text-emerald-700">
+                      <DollarSign className="w-4 h-4" />
+                      {formatTurnPrice(res.final_price)}
                     </div>
                   </div>
                 </div>

@@ -136,62 +136,72 @@ export default function AvailabilityPricing() {
       </div>
 
       {showBulkForm && (
-        <BulkAvailabilityForm 
-          onClose={() => setShowBulkForm(false)} 
-          onSuccess={handleBulkSuccess} 
-        />
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-900/40 px-4 py-4 sm:py-8">
+          <div className="min-h-full flex items-start sm:items-center justify-center">
+            <div className="w-full max-w-3xl">
+            <BulkAvailabilityForm 
+              onClose={() => setShowBulkForm(false)} 
+              onSuccess={handleBulkSuccess} 
+            />
+            </div>
+          </div>
+        </div>
       )}
 
       {editingAvailability && (
-        <div className="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden mb-8">
-          <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
-            <h2 className="text-xl font-bold text-stone-900">
-              Edit Availability - {editingAvailability.field.name}
-            </h2>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-900/40 px-4 py-4 sm:py-8">
+          <div className="min-h-full flex items-start sm:items-center justify-center">
+            <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden max-h-[calc(100vh-2rem)] flex flex-col">
+            <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+              <h2 className="text-xl font-bold text-stone-900">
+                Edit Availability - {editingAvailability.field.name}
+              </h2>
+            </div>
+
+              <div className="p-6 space-y-6 overflow-y-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
+                  <input
+                    type="time"
+                    value={editStartTime}
+                    onChange={(event) => setEditStartTime(event.target.value)}
+                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1">End Time</label>
+                  <input
+                    type="time"
+                    value={editEndTime}
+                    onChange={(event) => setEditEndTime(event.target.value)}
+                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="text-sm text-stone-500">
+                Day is fixed to {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy")}.
+              </div>
+
+              <div className="pt-4 border-t border-stone-200 flex justify-end gap-3">
+                <button
+                  onClick={() => setEditingAvailability(null)}
+                  className="px-4 py-2 rounded-lg border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveAvailabilityEdit}
+                  disabled={savingAvailability}
+                  className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                >
+                  {savingAvailability ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </div>
           </div>
-
-          <div className="p-6 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
-                <input
-                  type="time"
-                  value={editStartTime}
-                  onChange={(event) => setEditStartTime(event.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1">End Time</label>
-                <input
-                  type="time"
-                  value={editEndTime}
-                  onChange={(event) => setEditEndTime(event.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                />
-              </div>
-            </div>
-
-            <div className="text-sm text-stone-500">
-              Day is fixed to {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy")}.
-            </div>
-
-            <div className="pt-4 border-t border-stone-200 flex justify-end gap-3">
-              <button
-                onClick={() => setEditingAvailability(null)}
-                className="px-4 py-2 rounded-lg border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveAvailabilityEdit}
-                disabled={savingAvailability}
-                className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50"
-              >
-                {savingAvailability ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
           </div>
         </div>
       )}

@@ -31,7 +31,7 @@ export default function Layout() {
   const adminLinks = [
     { name: "Schedule", href: "/admin", icon: LayoutDashboard },
     { name: "Resources", href: "/admin/resources", icon: Settings },
-    { name: "Fixed Turns", href: "/admin/fixed-turns", icon: Calendar },
+    //{ name: "Fixed Turns", href: "/admin/fixed-turns", icon: Calendar },
     {
       name: "Availability",
       href: "/admin/availability",

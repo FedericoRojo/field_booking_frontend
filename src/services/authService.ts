@@ -1,8 +1,9 @@
 import { RoleEnum, User } from '../models';
-import { mockUsers } from '../data/mockData';
+
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
-let users = [...mockUsers];
+const users: User[] = [];
+
 
 type AuthResponse = {
   result: User;

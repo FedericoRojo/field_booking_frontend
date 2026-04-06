@@ -11,7 +11,7 @@ import BookingFlow from "./pages/client/BookingFlow";
 import ClientDashboard from "./pages/client/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
 import ResourceManagement from "./pages/admin/ResourceManagement";
-import AvailabilityPricing from "./pages/admin/AvailabilityPricing";
+import AvailabilityPricing from "./pages/admin/Availability";
 import FixedTurns from "./pages/admin/FixedTurns";
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
@@ -29,15 +29,13 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             
             <Route path="/" element={<Layout />}>
-              {/* Client Routes */}
               <Route index element={<BookingFlow />} />
               <Route path="dashboard" element={<ClientDashboard />} />
 
-              {/* Admin Routes */}
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/resources" element={<ResourceManagement />} />
               <Route path="admin/availability" element={<AvailabilityPricing />} />
-              <Route path="admin/fixed-turns" element={<FixedTurns />} />
+              {/* <Route path="admin/fixed-turns" element={<FixedTurns />} /> */}
             </Route>
           </Routes>
         </Router>

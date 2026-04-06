@@ -1,48 +1,21 @@
 import { FieldType, PricingRule } from '../models';
 import { fieldService } from './fieldService';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+import { authorizedFetch } from './authFetch';
+import {
+  convertLocalRuleWindowToUtc,
+  convertUtcRuleWindowToLocal,
+  toTimeWithSeconds,
+} from '../utils/dateFunctions.ts';
 
 type CreatePricingRuleInput = {
   field_type_id: number;
   day_of_week: number;
   start_time: string;
   end_time: string;
-  price_per_slot: number;
+  discount_percentage: number;
 };
 
-function getAuthToken(): string {
-  const token = localStorage.getItem('auth_token');
-  if (!token) {
-    throw new Error('Missing auth token. Please log in again.');
-  }
-  return token.replace(/^Bearer\s+/i, '');
-}
-
-async function authorizedFetch(path: string, init: RequestInit = {}) {
-  const token = getAuthToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...(init.headers ?? {}),
-    },
-  });
-
-  const payload = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const message = payload?.error || payload?.message || 'Request failed';
-    throw new Error(message);
-  }
-
-  return payload;
-}
-
-function toTimeWithSeconds(value: string): string {
-  return value.length === 5 ? `${value}:00` : value;
-}
+type UpdatePricingRuleInput = Partial<CreatePricingRuleInput>;
 
 export const pricingRuleService = {
   async getPricingRules(): Promise<(PricingRule & { fieldType: FieldType })[]> {
@@ -57,22 +30,106 @@ export const pricingRuleService = {
       .map((rule) => {
         const fieldType = fieldTypeById.get(rule.field_type_id);
         if (!fieldType) return null;
-        return { ...rule, fieldType };
+
+        const localRuleWindow = convertUtcRuleWindowToLocal({
+          day_of_week: rule.day_of_week,
+          start_time: rule.start_time,
+          end_time: rule.end_time,
+        });
+
+        return {
+          ...rule,
+          day_of_week: localRuleWindow.day_of_week,
+          start_time: localRuleWindow.start_time,
+          end_time: localRuleWindow.end_time,
+          fieldType,
+        };
       })
       .filter((rule): rule is PricingRule & { fieldType: FieldType } => rule !== null);
   },
 
   async createPricingRule(data: CreatePricingRuleInput): Promise<PricingRule> {
+    const utcRuleWindow = convertLocalRuleWindowToUtc({
+      day_of_week: data.day_of_week,
+      start_time: data.start_time,
+      end_time: data.end_time,
+    });
+
     const created = await authorizedFetch('/pricing-rule', {
       method: 'POST',
       body: JSON.stringify({
         ...data,
-        start_time: toTimeWithSeconds(data.start_time),
-        end_time: toTimeWithSeconds(data.end_time),
+        day_of_week: utcRuleWindow.day_of_week,
+        start_time: utcRuleWindow.start_time,
+        end_time: utcRuleWindow.end_time,
       }),
     });
 
-    return created as PricingRule;
+    const createdRule = created as PricingRule;
+    const localRuleWindow = convertUtcRuleWindowToLocal({
+      day_of_week: createdRule.day_of_week,
+      start_time: createdRule.start_time,
+      end_time: createdRule.end_time,
+    });
+
+    return {
+      ...createdRule,
+      day_of_week: localRuleWindow.day_of_week,
+      start_time: localRuleWindow.start_time,
+      end_time: localRuleWindow.end_time,
+    };
+  },
+
+  async updatePricingRule(id: number, data: UpdatePricingRuleInput): Promise<PricingRule> {
+    let payload: UpdatePricingRuleInput = {
+      ...data,
+      ...(data.start_time ? { start_time: toTimeWithSeconds(data.start_time) } : {}),
+      ...(data.end_time ? { end_time: toTimeWithSeconds(data.end_time) } : {}),
+    };
+
+    if (
+      data.day_of_week !== undefined &&
+      data.start_time !== undefined &&
+      data.end_time !== undefined
+    ) {
+      const utcRuleWindow = convertLocalRuleWindowToUtc({
+        day_of_week: data.day_of_week,
+        start_time: data.start_time,
+        end_time: data.end_time,
+      });
+
+      payload = {
+        ...payload,
+        day_of_week: utcRuleWindow.day_of_week,
+        start_time: utcRuleWindow.start_time,
+        end_time: utcRuleWindow.end_time,
+      };
+    }
+
+    const updated = await authorizedFetch(`/pricing-rule/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+
+    const updatedRule = updated as PricingRule;
+    const localRuleWindow = convertUtcRuleWindowToLocal({
+      day_of_week: updatedRule.day_of_week,
+      start_time: updatedRule.start_time,
+      end_time: updatedRule.end_time,
+    });
+
+    return {
+      ...updatedRule,
+      day_of_week: localRuleWindow.day_of_week,
+      start_time: localRuleWindow.start_time,
+      end_time: localRuleWindow.end_time,
+    };
+  },
+
+  async deletePricingRule(id: number): Promise<void> {
+    await authorizedFetch(`/pricing-rule/${id}`, {
+      method: 'DELETE',
+    });
   },
 
   async createBulkPricingRules(

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FieldType, Field, PricingRule } from "../../models";
+import { FieldType, Field, FieldTypeDurationPrice, PricingRule } from "../../models";
 import { Settings, Plus, Edit2, Trash2, DollarSign } from "lucide-react";
 import { fieldService } from "../../services/fieldService";
 import { pricingRuleService } from "../../services/pricingRuleService";
@@ -17,6 +17,7 @@ const DAY_LABELS: Record<number, string> = {
 
 export default function ResourceManagement() {
   const [fieldTypes, setFieldTypes] = useState<FieldType[]>([]);
+  const [durationPrices, setDurationPrices] = useState<FieldTypeDurationPrice[]>([]);
   const [fields, setFields] = useState<(Field & { fieldType: FieldType })[]>(
     [],
   );
@@ -26,14 +27,20 @@ export default function ResourceManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showFieldTypeModal, setShowFieldTypeModal] = useState(false);
+  const [showDurationPriceModal, setShowDurationPriceModal] = useState(false);
   const [showFieldModal, setShowFieldModal] = useState(false);
   const [showPricingForm, setShowPricingForm] = useState(false);
+  const [editingPricingRule, setEditingPricingRule] = useState<PricingRule | null>(null);
   const [editingFieldTypeId, setEditingFieldTypeId] = useState<number | null>(null);
+  const [editingDurationPriceId, setEditingDurationPriceId] = useState<number | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<number | null>(null);
   const [fieldTypeForm, setFieldTypeForm] = useState({
     name: "",
-    price_per_slot: "",
+  });
+  const [durationPriceForm, setDurationPriceForm] = useState({
+    field_type_id: "",
     slot_duration_minutes: "",
+    price_per_slot: "",
   });
   const [fieldForm, setFieldForm] = useState({
     name: "",
@@ -44,12 +51,14 @@ export default function ResourceManagement() {
     try {
       setLoading(true);
       setError("");
-      const [types, flds, rules] = await Promise.all([
+      const [types, durationRows, flds, rules] = await Promise.all([
         fieldService.getFieldTypes(),
+        fieldService.getFieldTypeDurationPrices(),
         fieldService.getFields(),
         pricingRuleService.getPricingRules(),
       ]);
       setFieldTypes(types);
+      setDurationPrices(durationRows);
       setFields(flds);
       setPricingRules(rules);
     } catch (err: any) {
@@ -61,16 +70,9 @@ export default function ResourceManagement() {
 
   const handleCreateFieldType = async () => {
     const name = fieldTypeForm.name.trim();
-    const price_per_slot = Number(fieldTypeForm.price_per_slot);
-    const slot_duration_minutes = Number(fieldTypeForm.slot_duration_minutes);
 
     if (!name) {
       setError("Field type name is required");
-      return;
-    }
-
-    if (Number.isNaN(price_per_slot) || Number.isNaN(slot_duration_minutes)) {
-      setError("Price and slot duration must be numbers");
       return;
     }
 
@@ -79,22 +81,63 @@ export default function ResourceManagement() {
       if (editingFieldTypeId) {
         await fieldService.updateFieldType(editingFieldTypeId, {
           name,
-          price_per_slot,
-          slot_duration_minutes,
         });
       } else {
         await fieldService.createFieldType({
           name,
-          price_per_slot,
-          slot_duration_minutes,
         });
       }
       setShowFieldTypeModal(false);
       setEditingFieldTypeId(null);
-      setFieldTypeForm({ name: "", price_per_slot: "", slot_duration_minutes: "" });
+      setFieldTypeForm({ name: "" });
       await loadData();
     } catch (err: any) {
       setError(err?.message || "Failed to save field type");
+    }
+  };
+
+  const handleCreateDurationPrice = async () => {
+    const field_type_id = Number(durationPriceForm.field_type_id);
+    const slot_duration_minutes = Number(durationPriceForm.slot_duration_minutes);
+    const price_per_slot = Number(durationPriceForm.price_per_slot);
+
+    if (Number.isNaN(field_type_id) || field_type_id <= 0) {
+      setError('Select a field type');
+      return;
+    }
+
+    if (Number.isNaN(slot_duration_minutes) || slot_duration_minutes <= 0) {
+      setError('Duration must be greater than 0');
+      return;
+    }
+
+    if (Number.isNaN(price_per_slot) || price_per_slot < 0) {
+      setError('Price must be >= 0');
+      return;
+    }
+
+    try {
+      setError('');
+      if (editingDurationPriceId) {
+        await fieldService.updateFieldTypeDurationPrice(editingDurationPriceId, {
+          field_type_id,
+          slot_duration_minutes,
+          price_per_slot,
+        });
+      } else {
+        await fieldService.createFieldTypeDurationPrice({
+          field_type_id,
+          slot_duration_minutes,
+          price_per_slot,
+        });
+      }
+
+      setShowDurationPriceModal(false);
+      setEditingDurationPriceId(null);
+      setDurationPriceForm({ field_type_id: '', slot_duration_minutes: '', price_per_slot: '' });
+      await loadData();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save duration price');
     }
   };
 
@@ -137,10 +180,30 @@ export default function ResourceManagement() {
     setEditingFieldTypeId(type.id);
     setFieldTypeForm({
       name: type.name,
-      price_per_slot: String(type.price_per_slot),
-      slot_duration_minutes: String(type.slot_duration_minutes),
     });
     setShowFieldTypeModal(true);
+  };
+
+  const openCreateDurationPriceModal = (fieldTypeId?: number) => {
+    setError('');
+    setEditingDurationPriceId(null);
+    setDurationPriceForm({
+      field_type_id: fieldTypeId ? String(fieldTypeId) : '',
+      slot_duration_minutes: '',
+      price_per_slot: '',
+    });
+    setShowDurationPriceModal(true);
+  };
+
+  const openEditDurationPriceModal = (durationPrice: FieldTypeDurationPrice) => {
+    setError('');
+    setEditingDurationPriceId(durationPrice.id);
+    setDurationPriceForm({
+      field_type_id: String(durationPrice.field_type_id),
+      slot_duration_minutes: String(durationPrice.slot_duration_minutes),
+      price_per_slot: String(durationPrice.price_per_slot),
+    });
+    setShowDurationPriceModal(true);
   };
 
   const openEditFieldModal = (field: Field & { fieldType: FieldType }) => {
@@ -174,6 +237,48 @@ export default function ResourceManagement() {
       await loadData();
     } catch (err: any) {
       setError(err?.message || "Failed to delete field");
+    }
+  };
+
+  const handleDeleteDurationPrice = async (id: number) => {
+    if (!window.confirm('Delete this duration price?')) return;
+
+    try {
+      setError('');
+      await fieldService.deleteFieldTypeDurationPrice(id);
+      await loadData();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to delete duration price');
+    }
+  };
+
+  const openCreatePricingRuleForm = () => {
+    setError('');
+    setEditingPricingRule(null);
+    setShowPricingForm(true);
+  };
+
+  const openEditPricingRuleForm = (rule: PricingRule) => {
+    setError('');
+    setEditingPricingRule(rule);
+    setShowPricingForm(true);
+  };
+
+  const closePricingRuleForm = () => {
+    setShowPricingForm(false);
+    setEditingPricingRule(null);
+  };
+
+  const handleDeletePricingRule = async (id: number) => {
+    if (!window.confirm('Delete this pricing rule?')) return;
+
+    try {
+      setError('');
+      await pricingRuleService.deletePricingRule(id);
+      await loadData();
+      closePricingRuleForm();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to delete pricing rule');
     }
   };
 
@@ -214,11 +319,7 @@ export default function ResourceManagement() {
                 onClick={() => {
                   setError("");
                   setEditingFieldTypeId(null);
-                  setFieldTypeForm({
-                    name: "",
-                    price_per_slot: "",
-                    slot_duration_minutes: "",
-                  });
+                  setFieldTypeForm({ name: "" });
                   setShowFieldTypeModal(true);
                 }}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
@@ -231,34 +332,48 @@ export default function ResourceManagement() {
               {fieldTypes.map((type) => (
                 <div
                   key={type.id}
-                  className="p-6 flex items-center justify-between hover:bg-stone-50 transition-colors"
+                  className="p-6 hover:bg-stone-50 transition-colors"
                 >
-                  <div>
+                  <div className="flex items-center justify-between gap-3">
                     <h3 className="text-lg font-bold text-stone-900">
                       {type.name}
                     </h3>
-                    <div className="flex items-center gap-4 mt-2 text-sm text-stone-500">
-                      <span className="font-mono bg-stone-100 px-2 py-0.5 rounded text-stone-600">
-                        ${type.price_per_slot} / slot
-                      </span>
-                      <span className="font-mono bg-stone-100 px-2 py-0.5 rounded text-stone-600">
-                        {type.slot_duration_minutes} mins
-                      </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => openEditFieldTypeModal(type)}
+                        className="p-2 text-stone-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteFieldType(type.id)}
+                        className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => openEditFieldTypeModal(type)}
-                      className="p-2 text-stone-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteFieldType(type.id)}
-                      className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-stone-500">
+                      {durationPrices
+                        .filter((durationPrice) => durationPrice.field_type_id === type.id)
+                        .map((durationPrice) => (
+                          <button
+                            key={durationPrice.id}
+                            onClick={() => openEditDurationPriceModal(durationPrice)}
+                            className="font-mono bg-stone-100 px-2 py-0.5 rounded text-stone-600 hover:bg-stone-200"
+                          >
+                            {durationPrice.slot_duration_minutes} mins - ${durationPrice.price_per_slot}
+                          </button>
+                        ))}
+                      <button
+                        onClick={() => openCreateDurationPriceModal(type.id)}
+                        className="text-xs font-semibold px-2 py-1 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                      >
+                        + Duration
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -342,7 +457,7 @@ export default function ResourceManagement() {
                 Pricing Rules
               </h2>
               <button
-                onClick={() => setShowPricingForm(true)}
+                onClick={openCreatePricingRuleForm}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Rule
@@ -367,15 +482,21 @@ export default function ResourceManagement() {
                         {rule.start_time.substring(0, 5)} - {rule.end_time.substring(0, 5)}
                       </span>
                       <span className="font-bold text-emerald-600">
-                        ${rule.price_per_slot}
+                        {rule.discount_percentage}% off
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button className="p-2 text-stone-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
+                    <button
+                      onClick={() => openEditPricingRuleForm(rule)}
+                      className="p-2 text-stone-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    >
                       <Edit2 className="w-4 h-4" />
                     </button>
-                    <button className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                    <button
+                      onClick={() => handleDeletePricingRule(rule.id)}
+                      className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -392,13 +513,17 @@ export default function ResourceManagement() {
       )}
 
       {showPricingForm && (
-        <PricingRuleForm
-          onClose={() => setShowPricingForm(false)}
-          onSuccess={() => {
-            setShowPricingForm(false);
-            loadData();
-          }}
-        />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4">
+          <PricingRuleForm
+            initialRule={editingPricingRule ?? undefined}
+            onDelete={handleDeletePricingRule}
+            onClose={closePricingRuleForm}
+            onSuccess={() => {
+              closePricingRuleForm();
+              loadData();
+            }}
+          />
+        </div>
       )}
 
       {showFieldTypeModal && (
@@ -414,28 +539,6 @@ export default function ResourceManagement() {
                   value={fieldTypeForm.name}
                   onChange={(e) =>
                     setFieldTypeForm((prev) => ({ ...prev, name: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Price per slot</label>
-                <input
-                  type="number"
-                  value={fieldTypeForm.price_per_slot}
-                  onChange={(e) =>
-                    setFieldTypeForm((prev) => ({ ...prev, price_per_slot: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Slot duration (minutes)</label>
-                <input
-                  type="number"
-                  value={fieldTypeForm.slot_duration_minutes}
-                  onChange={(e) =>
-                    setFieldTypeForm((prev) => ({ ...prev, slot_duration_minutes: e.target.value }))
                   }
                   className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
                 />
@@ -458,6 +561,87 @@ export default function ResourceManagement() {
               >
                 {editingFieldTypeId ? "Save" : "Create"}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDurationPriceModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+            <h3 className="text-xl font-bold text-stone-900">
+              {editingDurationPriceId ? "Edit Duration Price" : "Create Duration Price"}
+            </h3>
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Field type</label>
+                <select
+                  value={durationPriceForm.field_type_id}
+                  onChange={(e) =>
+                    setDurationPriceForm((prev) => ({ ...prev, field_type_id: e.target.value }))
+                  }
+                  className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                >
+                  <option value="">Select type</option>
+                  {fieldTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Duration (minutes)</label>
+                <input
+                  type="number"
+                  value={durationPriceForm.slot_duration_minutes}
+                  onChange={(e) =>
+                    setDurationPriceForm((prev) => ({ ...prev, slot_duration_minutes: e.target.value }))
+                  }
+                  className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Base price</label>
+                <input
+                  type="number"
+                  value={durationPriceForm.price_per_slot}
+                  onChange={(e) =>
+                    setDurationPriceForm((prev) => ({ ...prev, price_per_slot: e.target.value }))
+                  }
+                  className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-between gap-2">
+              {editingDurationPriceId ? (
+                <button
+                  onClick={() => handleDeleteDurationPrice(editingDurationPriceId)}
+                  className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-100 rounded-lg hover:bg-red-200 transition-colors"
+                >
+                  Delete
+                </button>
+              ) : (
+                <div />
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setShowDurationPriceModal(false);
+                    setEditingDurationPriceId(null);
+                  }}
+                  className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateDurationPrice}
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+                >
+                  {editingDurationPriceId ? "Save" : "Create"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

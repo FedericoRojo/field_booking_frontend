@@ -1,11 +1,8 @@
 import { useState, useEffect } from "react";
 import {
-  Reservation,
   ReservationStatusEnum,
-  TimeSlot,
-  Field,
-  User,
 } from "../../models";
+import { ScheduleData } from "../../models/schedule";
 import { format, parseISO } from "date-fns";
 import { reservationService } from "../../services/reservationService";
 import {
@@ -17,20 +14,16 @@ import {
   MapPin,
 } from "lucide-react";
 
-type ScheduleData = {
-  fields: Field[];
-  timeSlots: (TimeSlot & { fieldId: number; reservation?: Reservation & { user: Pick<User, 'id' | 'name' | 'phone' | 'email'> } })[];
-};
-
 export default function AdminDashboard() {
   const [scheduleData, setScheduleData] = useState<ScheduleData>({ fields: [], timeSlots: [] });
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedSlot, setSelectedSlot] = useState<(TimeSlot & { fieldId: number; reservation?: Reservation & { user: Pick<User, 'id' | 'name' | 'phone' | 'email'> } }) | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<ScheduleData['timeSlots'][number] | null>(null);
 
   const loadSchedule = async () => {
     setLoading(true);
     const data = await reservationService.getAdminSchedule(selectedDate);
+    console.log(data);
     setScheduleData(data);
     
     // Update selected slot if it was open
@@ -104,6 +97,8 @@ export default function AdminDashboard() {
     Math.round((slot.endMs - slot.startMs) / 60000),
   );
 
+  const hasBookedSlots = slotWithBounds.some((slot) => Boolean(slot.reservation));
+
   const gcd = (a: number, b: number): number => {
     let x = Math.abs(a);
     let y = Math.abs(b);
@@ -115,10 +110,14 @@ export default function AdminDashboard() {
     return x || 1;
   };
 
-  const baseIntervalMinutes =
+  const computedBaseIntervalMinutes =
     slotDurationsMinutes.length > 0
       ? slotDurationsMinutes.reduce((acc, duration) => gcd(acc, duration))
-      : 30;
+      : 60;
+
+  const baseIntervalMinutes = hasBookedSlots
+    ? computedBaseIntervalMinutes
+    : 60;
 
   const minStartMs = slotWithBounds.length > 0 ? Math.min(...slotWithBounds.map((slot) => slot.startMs)) : null;
   const maxEndMs = slotWithBounds.length > 0 ? Math.max(...slotWithBounds.map((slot) => slot.endMs)) : null;
@@ -240,28 +239,32 @@ export default function AdminDashboard() {
                         }
                       }
 
-                      const slotCardMinHeight = `${Math.max(80, rowSpan * 80 - 16)}px`;
+                      const slotCardMinHeight = `${Math.max(80, rowSpan * 80)}px`;
                       
                       return (
                         <td
                           key={field.id}
                           rowSpan={rowSpan}
-                          className="p-2 border-r border-stone-100 last:border-r-0 align-top"
+                          className="px-2 py-0 border-r border-stone-100 last:border-r-0 align-top"
                         >
                           {slot ? (
                             <div 
-                              onClick={() => setSelectedSlot(slot)}
+                              onClick={() => {
+                                if (slot.reservation) {
+                                  setSelectedSlot(slot);
+                                }
+                              }}
                               style={{ minHeight: slotCardMinHeight }}
-                              className={`w-full p-3 rounded-xl cursor-pointer transition-all border flex flex-col justify-between ${
+                              className={`w-full p-3 rounded-xl transition-all border flex flex-col justify-between ${
                                 slot.reservation 
                                   ? slot.reservation.status === ReservationStatusEnum.CONFIRMED
-                                    ? 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
+                                    ? 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 cursor-pointer'
                                     : slot.reservation.status === ReservationStatusEnum.PENDING
-                                    ? 'bg-amber-50 border-amber-200 hover:bg-amber-100'
+                                    ? 'bg-amber-50 border-amber-200 hover:bg-amber-100 cursor-pointer'
                                     : slot.reservation.status === ReservationStatusEnum.CANCELLED
-                                    ? 'bg-red-50 border-red-200 hover:bg-red-100 opacity-75'
-                                    : 'bg-stone-50 border-stone-200 hover:bg-stone-100'
-                                  : 'bg-white border-stone-200 hover:border-emerald-400 hover:shadow-md'
+                                    ? 'bg-red-50 border-red-200 hover:bg-red-100 opacity-75 cursor-pointer'
+                                    : 'bg-stone-50 border-stone-200 hover:bg-stone-100 cursor-pointer'
+                                  : 'bg-white border-stone-200'
                               }`}
                             >
                               <div className="text-xs font-semibold text-stone-500 mb-1.5 flex items-center gap-1">

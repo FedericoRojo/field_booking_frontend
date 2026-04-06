@@ -99,7 +99,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden mb-8">
+    <div className="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden max-h-[calc(100vh-2rem)] flex flex-col">
       <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
         <h2 className="text-xl font-bold text-stone-900">Add Bulk Schedule</h2>
         <button onClick={onClose} className="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-200 rounded-lg transition-colors">
@@ -107,7 +107,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6 space-y-6">
+      <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
         {/* Time Selection */}
         <div className="grid grid-cols-2 gap-4">
           <div>

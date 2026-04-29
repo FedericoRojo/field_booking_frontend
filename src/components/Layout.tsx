@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Settings,
   User as UserIcon,
+  Link2,
   LogOut,
   Activity,
   LogIn,
@@ -26,6 +27,7 @@ export default function Layout() {
   const clientLinks = [
     { name: "Book a Field", href: "/", icon: Calendar },
     { name: "My Reservations", href: "/dashboard", icon: UserIcon },
+    { name: "Profile", href: "/profile", icon: Link2 },
   ];
 
   const adminLinks = [

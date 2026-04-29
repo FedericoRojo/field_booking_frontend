@@ -1,4 +1,5 @@
 import { RoleEnum, User } from '../models';
+import { authorizedFetch } from './authFetch';
 
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
@@ -9,6 +10,19 @@ type AuthResponse = {
   result: User;
   token: string;
   expiresIn: string;
+  claimedFromPhone?: boolean;
+};
+
+export type LinkedProvider = {
+  provider: string;
+  provider_user_id: string;
+};
+
+export type AccountLinkStatus = {
+  isWhatsappLinked: boolean;
+  whatsappIdentity: string | null;
+  phoneMatchesWhatsappIdentity: boolean;
+  linkedProviderCount: number;
 };
 
 function normalizeToken(token: string): string {
@@ -83,5 +97,20 @@ export const authService = {
     }
 
     return user;
+  },
+
+  async getAccountLinks(): Promise<LinkedProvider[]> {
+    const payload = await authorizedFetch('/auth/account-links', { method: 'GET' });
+    return Array.isArray(payload?.providers) ? payload.providers : [];
+  },
+
+  async getAccountLinkStatus(): Promise<AccountLinkStatus> {
+    const payload = await authorizedFetch('/auth/account-link-status', { method: 'GET' });
+    return {
+      isWhatsappLinked: Boolean(payload?.isWhatsappLinked),
+      whatsappIdentity: payload?.whatsappIdentity ?? null,
+      phoneMatchesWhatsappIdentity: Boolean(payload?.phoneMatchesWhatsappIdentity),
+      linkedProviderCount: Number(payload?.linkedProviderCount || 0),
+    };
   }
 };

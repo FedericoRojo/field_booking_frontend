@@ -9,6 +9,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import Layout from "./components/Layout";
 import BookingFlow from "./pages/client/BookingFlow";
 import ClientDashboard from "./pages/client/Dashboard";
+import Profile from "./pages/client/Profile";
 import AdminDashboard from "./pages/admin/Dashboard";
 import ResourceManagement from "./pages/admin/ResourceManagement";
 import AvailabilityPricing from "./pages/admin/Availability";
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/" element={<Layout />}>
               <Route index element={<BookingFlow />} />
               <Route path="dashboard" element={<ClientDashboard />} />
+              <Route path="profile" element={<Profile />} />
 
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/resources" element={<ResourceManagement />} />

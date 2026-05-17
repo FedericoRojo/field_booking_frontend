@@ -132,7 +132,7 @@ export interface Payment {
   id: number;
   reservation_id: number;
   amount: number;
-  paid_at: string;
+  paid_at: string | null;
   method_id: number;
   status: PaymentStatusEnum;
   external_reference?: string;

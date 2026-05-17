@@ -8,6 +8,9 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './contexts/AuthContext';
 import Layout from "./components/Layout";
 import BookingFlow from "./pages/client/BookingFlow";
+import BookingSuccess from "./pages/client/BookingSuccess";
+import BookingPending from "./pages/client/BookingPending";
+import BookingFailure from "./pages/client/BookingFailure";
 import ClientDashboard from "./pages/client/Dashboard";
 import Profile from "./pages/client/Profile";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -31,6 +34,9 @@ export default function App() {
             
             <Route path="/" element={<Layout />}>
               <Route index element={<BookingFlow />} />
+              <Route path="booking-success" element={<BookingSuccess />} />
+              <Route path="booking-pending" element={<BookingPending />} />
+              <Route path="booking-failure" element={<BookingFailure />} />
               <Route path="dashboard" element={<ClientDashboard />} />
               <Route path="profile" element={<Profile />} />
 

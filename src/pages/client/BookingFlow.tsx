@@ -39,7 +39,10 @@ export default function BookingFlow() {
   }) | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [reservation, setReservation] = useState<Reservation | null>(null);
+
+  const depositPercentage = Number((import.meta as any).env?.VITE_DEPOSIT_PERCENTAGE) || 50;
 
   useEffect(() => {
     if (!user) {
@@ -175,11 +178,18 @@ export default function BookingFlow() {
         start_datetime: selectedSlot.start_datetime,
         end_datetime: selectedSlot.end_datetime,
       });
-      setReservation(res);
-      setStep(4);
+      
+      if (res.preferenceUrl) {
+        setRedirecting(true);
+        setTimeout(() => {
+          window.location.href = res.preferenceUrl!;
+        }, 1500);
+      } else {
+        setReservation(res);
+        setStep(4);
+      }
     } catch (e) {
       alert("Failed to book slot");
-    } finally {
       setLoading(false);
     }
   };
@@ -488,72 +498,123 @@ export default function BookingFlow() {
             {/* Step 3: Confirm */}
             {step === 3 && selectedSlot && selectedType && (
               <div className="max-w-md mx-auto">
-                <div className="bg-stone-50 rounded-xl p-6 border border-stone-200 mb-6">
-                  <h3 className="text-lg font-bold text-stone-900 mb-4 border-b border-stone-200 pb-4">
-                    Reservation Summary
-                  </h3>
+                {redirecting ? (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-blue-100 flex items-center justify-center">
+                      <CreditCard className="w-8 h-8 text-blue-600 animate-pulse" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-stone-900 mb-2">
+                      Redirecting to MercadoPago...
+                    </h2>
+                    <p className="text-stone-500 mb-6">
+                      You will be redirected to complete your deposit payment.
+                    </p>
+                    <div className="flex justify-center">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="bg-stone-50 rounded-xl p-6 border border-stone-200 mb-6">
+                      <h3 className="text-lg font-bold text-stone-900 mb-4 border-b border-stone-200 pb-4">
+                        Reservation Summary
+                      </h3>
 
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <MapPin className="w-5 h-5 text-stone-400 mt-0.5" />
-                      <div>
-                        <p className="text-sm text-stone-500 font-medium">
-                          Sport & Field
-                        </p>
-                        <p className="text-base font-semibold text-stone-900">
-                          {selectedType.name} - {selectedSlot.field_name}
-                        </p>
+                      <div className="space-y-4">
+                        <div className="flex items-start gap-3">
+                          <MapPin className="w-5 h-5 text-stone-400 mt-0.5" />
+                          <div>
+                            <p className="text-sm text-stone-500 font-medium">
+                              Sport & Field
+                            </p>
+                            <p className="text-base font-semibold text-stone-900">
+                              {selectedType.name} - {selectedSlot.field_name}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-3">
+                          <CalendarIcon className="w-5 h-5 text-stone-400 mt-0.5" />
+                          <div>
+                            <p className="text-sm text-stone-500 font-medium">
+                              Date & Time
+                            </p>
+                            <p className="text-base font-semibold text-stone-900">
+                              {format(
+                                parseISO(selectedSlot.start_datetime),
+                                "EEEE, MMMM d, yyyy",
+                              )}
+                            </p>
+                            <p className="text-stone-600">
+                              {format(
+                                parseISO(selectedSlot.start_datetime),
+                                "HH:mm",
+                              )}{" "}
+                              -{" "}
+                              {format(parseISO(selectedSlot.end_datetime), "HH:mm")}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-stone-200 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-stone-600 font-medium">
+                            Total Price
+                          </span>
+                          <span className="text-2xl font-bold text-emerald-600">
+                            ${selectedSlot.price}
+                          </span>
+                        </div>
+
+                        {selectedSlot.price > 0 && (
+                          <div className="bg-white rounded-lg border border-stone-200 p-4 space-y-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <CreditCard className="w-4 h-4 text-blue-500" />
+                              <span className="text-sm font-semibold text-stone-700">
+                                Payment Breakdown
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-stone-500">
+                                Deposit (seña) — {depositPercentage}%
+                              </span>
+                              <span className="font-semibold text-blue-600">
+                                ${Math.round(selectedSlot.price * depositPercentage / 100)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-stone-500">
+                                Remainder — payable in person
+                              </span>
+                              <span className="font-semibold text-stone-600">
+                                ${selectedSlot.price - Math.round(selectedSlot.price * depositPercentage / 100)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-stone-400 pt-1 border-t border-stone-100">
+                              You will be redirected to MercadoPago to pay the deposit.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3">
-                      <CalendarIcon className="w-5 h-5 text-stone-400 mt-0.5" />
-                      <div>
-                        <p className="text-sm text-stone-500 font-medium">
-                          Date & Time
-                        </p>
-                        <p className="text-base font-semibold text-stone-900">
-                          {format(
-                            parseISO(selectedSlot.start_datetime),
-                            "EEEE, MMMM d, yyyy",
-                          )}
-                        </p>
-                        <p className="text-stone-600">
-                          {format(
-                            parseISO(selectedSlot.start_datetime),
-                            "HH:mm",
-                          )}{" "}
-                          -{" "}
-                          {format(parseISO(selectedSlot.end_datetime), "HH:mm")}
-                        </p>
-                      </div>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => setStep(2)}
+                        className="flex-1 py-3 px-4 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
+                      >
+                        Back
+                      </button>
+                      <button
+                        onClick={handleConfirm}
+                        className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
+                      >
+                        Confirm Booking
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-stone-200 flex items-center justify-between">
-                    <span className="text-stone-600 font-medium">
-                      Total Price
-                    </span>
-                    <span className="text-2xl font-bold text-emerald-600">
-                      ${selectedSlot.price}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setStep(2)}
-                    className="flex-1 py-3 px-4 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
-                  >
-                    Back
-                  </button>
-                  <button
-                    onClick={handleConfirm}
-                    className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
-                  >
-                    Confirm Booking
-                  </button>
-                </div>
+                  </>
+                )}
               </div>
             )}
 

@@ -157,16 +157,16 @@ export const bookingService = {
 
     const dayWindows = mergeContiguousWindows(
       availabilities
-      .filter((availability) => availability.field_id === fieldId)
-      .map((availability) => ({
-        start: new Date(availability.start_datetime),
-        end: new Date(availability.end_datetime),
-      }))
-      .map((window) => ({
-        start: new Date(Math.max(window.start.getTime(), dayStart.getTime())),
-        end: new Date(Math.min(window.end.getTime(), dayEnd.getTime())),
-      }))
-      .filter((window) => window.end.getTime() > window.start.getTime()),
+        .filter((availability) => availability.field_id === fieldId)
+        .map((availability) => ({
+          start: new Date(availability.start_datetime),
+          end: new Date(availability.end_datetime),
+        }))
+        .map((window) => ({
+          start: new Date(Math.max(window.start.getTime(), dayStart.getTime())),
+          end: new Date(Math.min(window.end.getTime(), dayEnd.getTime())),
+        }))
+        .filter((window) => window.end.getTime() > window.start.getTime()),
     );
 
     const bookedWindows = mergeContiguousWindows(
@@ -236,17 +236,16 @@ export const bookingService = {
     field_id: number;
     start_datetime: string;
     end_datetime: string;
-  }): Promise<Reservation> {
+  }): Promise<Reservation & { preferenceUrl?: string }> {
     const created = await authorizedFetch('/reservation', {
       method: 'POST',
       body: JSON.stringify({
         field_id: input.field_id,
         start_datetime: input.start_datetime,
-        end_datetime: input.end_datetime,
-        status: ReservationStatusEnum.CONFIRMED,
+        end_datetime: input.end_datetime
       }),
     });
 
-    return created as Reservation;
+    return created as Reservation & { preferenceUrl?: string };
   },
 };

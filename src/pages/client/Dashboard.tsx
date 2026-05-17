@@ -61,6 +61,21 @@ export default function ClientDashboard() {
     }
   };
 
+  const handleRetryPayment = async (id: number) => {
+    if (!user) return;
+    try {
+      setLoading(true);
+      const { preferenceUrl } = await reservationService.retryPayment(id);
+      if (preferenceUrl) {
+        window.location.href = preferenceUrl;
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Could not retry payment. Please try again later.");
+      setLoading(false);
+    }
+  };
+
   const getStatusBadge = (status: ReservationStatusEnum) => {
     switch (status) {
       case ReservationStatusEnum.CONFIRMED:
@@ -177,7 +192,15 @@ export default function ClientDashboard() {
                 </div>
 
                 {canCancel && isUpcoming && (
-                  <div className="sm:border-l sm:border-stone-100 sm:pl-6 flex flex-col justify-center">
+                  <div className="sm:border-l sm:border-stone-100 sm:pl-6 flex flex-col justify-center gap-2">
+                    {res.status === ReservationStatusEnum.PENDING && (
+                      <button
+                        onClick={() => handleRetryPayment(res.id)}
+                        className="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm"
+                      >
+                        Complete Payment
+                      </button>
+                    )}
                     <button
                       onClick={() => handleCancel(res.id)}
                       className="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"

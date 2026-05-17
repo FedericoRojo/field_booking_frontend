@@ -121,4 +121,11 @@ export const reservationService = {
   async cancelMyReservation(reservationId: number): Promise<Reservation> {
     return this.cancelReservation(reservationId);
   },
+
+  async retryPayment(reservationId: number): Promise<{ preferenceUrl: string }> {
+    const data = await authorizedFetch(`/reservation/${reservationId}/retry-payment`, {
+      method: 'POST',
+    });
+    return data as { preferenceUrl: string };
+  },
 };

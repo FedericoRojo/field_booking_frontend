@@ -10,19 +10,6 @@ type AuthResponse = {
   result: User;
   token: string;
   expiresIn: string;
-  claimedFromPhone?: boolean;
-};
-
-export type LinkedProvider = {
-  provider: string;
-  provider_user_id: string;
-};
-
-export type AccountLinkStatus = {
-  isWhatsappLinked: boolean;
-  whatsappIdentity: string | null;
-  phoneMatchesWhatsappIdentity: boolean;
-  linkedProviderCount: number;
 };
 
 function normalizeToken(token: string): string {
@@ -95,22 +82,36 @@ export const authService = {
       };
       users.push(user);
     }
-
     return user;
   },
 
-  async getAccountLinks(): Promise<LinkedProvider[]> {
-    const payload = await authorizedFetch('/auth/account-links', { method: 'GET' });
-    return Array.isArray(payload?.providers) ? payload.providers : [];
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(payload?.error || 'Failed to request password reset');
+    }
+
+    return payload as { message: string };
   },
 
-  async getAccountLinkStatus(): Promise<AccountLinkStatus> {
-    const payload = await authorizedFetch('/auth/account-link-status', { method: 'GET' });
-    return {
-      isWhatsappLinked: Boolean(payload?.isWhatsappLinked),
-      whatsappIdentity: payload?.whatsappIdentity ?? null,
-      phoneMatchesWhatsappIdentity: Boolean(payload?.phoneMatchesWhatsappIdentity),
-      linkedProviderCount: Number(payload?.linkedProviderCount || 0),
-    };
+  async resetPassword(token: string, password: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password }),
+    });
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(payload?.error || 'Failed to reset password');
+    }
+
+    return payload as { message: string };
   }
 };

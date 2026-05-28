@@ -10,7 +10,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -18,15 +18,15 @@ export default function Login() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    
+
     try {
 
-      
+
       const user = await authService.login(email, password);
-      
+
       login(user);
 
-    
+
       navigate(user.role_id === 'ADMIN' ? '/admin' : '/');
     } catch (err: any) {
       setError(err.message || 'Failed to login');
@@ -41,7 +41,7 @@ export default function Login() {
         const userInfo = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
           headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
         }).then(res => res.json());
-        
+
         const user = await authService.googleLogin({
           email: userInfo.email,
           name: userInfo.name,
@@ -89,7 +89,9 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">Password</label>
+              <div className="flex justify-between items-center mb-1">
+                <label className="block text-sm font-medium text-stone-700">Password</label>
+              </div>
               <input
                 type="password"
                 required
@@ -99,6 +101,7 @@ export default function Login() {
                 placeholder="••••••••"
               />
             </div>
+
           </div>
 
           <button
@@ -108,6 +111,11 @@ export default function Login() {
           >
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
+          <div className="flex justify-between items-center mb-1">
+            <Link to="/forgot-password" className="text-sm font-semibold text-emerald-600 hover:text-emerald-500">
+              Forgot password?
+            </Link>
+          </div>
         </form>
 
         <div className="mt-6">

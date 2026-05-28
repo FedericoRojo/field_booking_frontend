@@ -5,6 +5,7 @@ import {
 import { ScheduleData } from "../../models/schedule";
 import { format, parseISO } from "date-fns";
 import { reservationService } from "../../services/reservationService";
+import PaymentDetails from "../../components/admin/PaymentDetails";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -335,6 +336,11 @@ export default function AdminDashboard() {
                   <div className="mb-5">
                     {getStatusBadge(selectedSlot.reservation.status)}
                   </div>
+
+                  <PaymentDetails
+                    reservationId={selectedSlot.reservation.id}
+                    finalPrice={selectedSlot.reservation.final_price}
+                  />
                   
                   <div className="flex flex-wrap gap-2 pt-5 border-t border-stone-100">
                     {selectedSlot.reservation.status !== ReservationStatusEnum.CONFIRMED && selectedSlot.reservation.status !== ReservationStatusEnum.CANCELLED && (

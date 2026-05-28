@@ -19,6 +19,8 @@ import AvailabilityPricing from "./pages/admin/Availability";
 import FixedTurns from "./pages/admin/FixedTurns";
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
 
 export default function App() {
   // Use environment variable or a fallback for development
@@ -31,6 +33,8 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             
             <Route path="/" element={<Layout />}>
               <Route index element={<BookingFlow />} />

@@ -17,6 +17,7 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import ResourceManagement from "./pages/admin/ResourceManagement";
 import AvailabilityPricing from "./pages/admin/Availability";
 import FixedTurns from "./pages/admin/FixedTurns";
+import ManualReservations from "./pages/admin/ManualReservations";
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
 
               <Route path="admin" element={<AdminDashboard />} />
+              <Route path="admin/manual-booking" element={<ManualReservations />} />
               <Route path="admin/resources" element={<ResourceManagement />} />
               <Route path="admin/availability" element={<AvailabilityPricing />} />
               {/* <Route path="admin/fixed-turns" element={<FixedTurns />} /> */}

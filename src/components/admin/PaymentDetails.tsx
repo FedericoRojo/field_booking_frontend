@@ -13,6 +13,7 @@ import {
 interface PaymentDetailsProps {
   reservationId: number;
   finalPrice: number;
+  onPaymentUpdated?: () => void;
 }
 
 const METHOD_LABELS: Record<number, string> = {
@@ -46,6 +47,12 @@ function getPaymentStatusBadge(status: PaymentStatusEnum) {
           <AlertCircle className="w-3 h-3" /> Refunded
         </span>
       );
+    case PaymentStatusEnum.CANCELLED:
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">
+          <XCircle className="w-3 h-3" /> Cancelled
+        </span>
+      );
     default:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-800">
@@ -55,7 +62,7 @@ function getPaymentStatusBadge(status: PaymentStatusEnum) {
   }
 }
 
-export default function PaymentDetails({ reservationId, finalPrice }: PaymentDetailsProps) {
+export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpdated }: PaymentDetailsProps) {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -86,6 +93,7 @@ export default function PaymentDetails({ reservationId, finalPrice }: PaymentDet
       setError(null);
       await paymentService.updateStatus(paymentId, PaymentStatusEnum.PAID);
       await loadPayments();
+      onPaymentUpdated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update payment');
     } finally {
@@ -97,9 +105,7 @@ export default function PaymentDetails({ reservationId, finalPrice }: PaymentDet
   const totalPaid = payments
     .filter((p) => p.status === PaymentStatusEnum.PAID)
     .reduce((sum, p) => sum + Number(p.amount), 0);
-  const totalPending = payments
-    .filter((p) => p.status === PaymentStatusEnum.PENDING)
-    .reduce((sum, p) => sum + Number(p.amount), 0);
+  const pendingToPay = Number(finalPrice) - totalPaid;
 
   if (loading) {
     return (
@@ -181,12 +187,12 @@ export default function PaymentDetails({ reservationId, finalPrice }: PaymentDet
                 Paid: <span className="font-bold">${totalPaid.toLocaleString()}</span>
               </span>
             </div>
-            {totalPending > 0 && (
+            {pendingToPay > 0 && (
               <span className="text-amber-600 font-semibold">
-                Remaining: ${totalPending.toLocaleString()}
+                Remaining: ${pendingToPay.toLocaleString()}
               </span>
             )}
-            {totalPending === 0 && payments.length > 0 && (
+            {pendingToPay <= 0 && payments.length > 0 && (
               <span className="text-emerald-600 font-semibold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Fully Paid
               </span>

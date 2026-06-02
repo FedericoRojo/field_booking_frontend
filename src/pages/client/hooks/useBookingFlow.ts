@@ -1,0 +1,124 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { parseISO } from "date-fns";
+import { useAuth } from "../../../contexts/AuthContext";
+import { bookingService } from "../../../services/bookingService";
+import {
+  BookingIntervalOption,
+  Field,
+  TimeSlotStatusEnum,
+  Reservation,
+} from "../../../models";
+import { useBookingEngine } from "../../../hooks/useBookingEngine";
+
+export function useBookingFlow() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const engine = useBookingEngine();
+
+  const [step, setStep] = useState(1);
+  const [selectedSlot, setSelectedSlot] = useState<(BookingIntervalOption & {
+    field_id: number;
+    field_name: string;
+  }) | null>(null);
+
+  const [redirecting, setRedirecting] = useState(false);
+  const [reservation, setReservation] = useState<Reservation | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+    }
+  }, [user, navigate]);
+
+  const handleSelectType = async (type: any) => {
+    setStep(2);
+    setSelectedSlot(null);
+    await engine.handleSelectType(type);
+  };
+
+  const handleChangeDate = async (date: Date) => {
+    setSelectedSlot(null);
+    await engine.handleChangeDate(date);
+  };
+
+  const handleSelectSlot = (slot: BookingIntervalOption, field: Field) => {
+    const slotStart = parseISO(slot.start_datetime);
+    if (slot.status === TimeSlotStatusEnum.OPEN && slotStart > new Date()) {
+      setSelectedSlot({
+        ...slot,
+        field_id: field.id,
+        field_name: field.name,
+      });
+      setStep(3);
+    }
+  };
+
+  const handleChangeDuration = async (durationMinutes: number) => {
+    setSelectedSlot(null);
+    await engine.handleChangeDuration(durationMinutes);
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedSlot || !user) return;
+    if (parseISO(selectedSlot.start_datetime) <= new Date()) {
+      alert("This interval has already passed");
+      setStep(2);
+      return;
+    }
+    engine.setLoading(true);
+    try {
+      const res = await bookingService.createReservation({
+        field_id: selectedSlot.field_id,
+        start_datetime: selectedSlot.start_datetime,
+        end_datetime: selectedSlot.end_datetime,
+      });
+
+      if (res.preferenceUrl) {
+        setRedirecting(true);
+        setTimeout(() => {
+          window.location.href = res.preferenceUrl!;
+        }, 1500);
+      } else {
+        setReservation(res);
+        setStep(4);
+      }
+    } catch (e) {
+      alert("Failed to book slot");
+      engine.setLoading(false);
+    }
+  };
+
+  const resetFlow = () => {
+    setStep(1);
+    setSelectedSlot(null);
+    setReservation(null);
+    engine.clearSelection();
+  };
+
+  const handleChangeSport = () => {
+    setStep(1);
+    setSelectedSlot(null);
+    engine.clearSelection();
+  };
+
+  const goBackToStep = (stepNumber: number) => {
+    setStep(stepNumber);
+  };
+
+  return {
+    ...engine,
+    step,
+    selectedSlot,
+    redirecting,
+    reservation,
+    handleSelectType,
+    handleChangeDate,
+    handleSelectSlot,
+    handleChangeDuration,
+    handleConfirm,
+    resetFlow,
+    handleChangeSport,
+    goBackToStep
+  };
+}

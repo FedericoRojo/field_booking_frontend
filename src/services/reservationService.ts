@@ -21,15 +21,30 @@ export type ClientReservationResponse = Reservation & {
   fieldType: FieldType;
 };
 
+export type PaginatedReservationsResponse = {
+  data: ClientReservationResponse[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
 export const reservationService = {
-  async getUserReservations(): Promise<ClientReservationResponse[]> {
-    const [reservations, fields] = await Promise.all([
-      authorizedFetch('/reservation', { method: 'GET' }) as Promise<Reservation[]>,
+  async getMyReservations(page = 1, limit = 5): Promise<PaginatedReservationsResponse> {
+    const query = new URLSearchParams({ page: String(page), limit: String(limit) }).toString();
+
+    const [paginatedResult, fields] = await Promise.all([
+      authorizedFetch(`/reservation?${query}`, { method: 'GET' }) as Promise<{
+        data: Reservation[];
+        total: number;
+        page: number;
+        limit: number;
+      }>,
       fieldService.getFields(),
     ]);
+
     const fieldById = new Map(fields.map((field) => [field.id, field]));
 
-    return reservations
+    const enriched = paginatedResult.data
       .map((reservation) => {
         const field = fieldById.get(reservation.field_id);
         if (!field) return null;
@@ -47,10 +62,13 @@ export const reservationService = {
       .filter(
         (reservation): reservation is ClientReservationResponse => reservation !== null,
       );
-  },
 
-  async getMyReservations(): Promise<ClientReservationResponse[]> {
-    return this.getUserReservations();
+    return {
+      data: enriched,
+      total: paginatedResult.total,
+      page: paginatedResult.page,
+      limit: paginatedResult.limit,
+    };
   },
 
   async getAdminSchedule(date: Date): Promise<AdminScheduleResponse> {
@@ -127,5 +145,34 @@ export const reservationService = {
       method: 'POST',
     });
     return data as { preferenceUrl: string };
+  },
+
+  async createAdminReservation(data: {
+    field_id: number;
+    start_datetime: string;
+    end_datetime: string;
+    guest_name: string;
+    guest_phone: string;
+  }): Promise<Reservation> {
+    const result = await authorizedFetch('/reservation/admin/reservation', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return result as Reservation;
+  },
+
+  async createFixedAdminReservation(data: {
+    field_id: number;
+    start_datetime: string;
+    end_datetime: string;
+    guest_name: string;
+    guest_phone: string;
+    weeks: number;
+  }): Promise<Reservation[]> {
+    const result = await authorizedFetch('/reservation/admin/fixed', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return result as Reservation[];
   },
 };

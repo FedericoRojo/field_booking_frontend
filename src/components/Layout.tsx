@@ -8,6 +8,7 @@ import {
   LogOut,
   Activity,
   LogIn,
+  PlusCircle,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -32,13 +33,10 @@ export default function Layout() {
 
   const adminLinks = [
     { name: "Schedule", href: "/admin", icon: LayoutDashboard },
+    { name: "Manual Booking", href: "/admin/manual-booking", icon: PlusCircle },
     { name: "Resources", href: "/admin/resources", icon: Settings },
     //{ name: "Fixed Turns", href: "/admin/fixed-turns", icon: Calendar },
-    {
-      name: "Availability",
-      href: "/admin/availability",
-      icon: Activity,
-    },
+    { name: "Availability", href: "/admin/availability", icon: Activity },
   ];
 
   const links = isAdmin ? adminLinks : clientLinks;

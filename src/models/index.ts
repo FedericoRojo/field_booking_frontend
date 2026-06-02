@@ -22,6 +22,7 @@ export enum PaymentStatusEnum {
   PENDING = "PENDING",
   FAILED = "FAILED",
   REFUNDED = "REFUNDED",
+  CANCELLED = "CANCELLED",
 }
 
 export interface Role {

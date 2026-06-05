@@ -23,7 +23,7 @@ export const ScheduleGrid = ({
   if (fields.length === 0) {
     return (
       <div className="p-12 text-center text-stone-500">
-        No fields available.
+        No hay canchas disponibles.
       </div>
     );
   }
@@ -31,7 +31,7 @@ export const ScheduleGrid = ({
   if (timelineMs.length === 0) {
     return (
       <div className="p-12 text-center text-stone-500">
-        No schedule available for this date.
+        No hay horarios disponibles para esta fecha.
       </div>
     );
   }
@@ -41,7 +41,7 @@ export const ScheduleGrid = ({
       <thead>
         <tr className="bg-stone-50 border-b border-stone-200">
           <th className="p-4 font-semibold text-stone-500 text-sm w-24 sticky left-0 bg-stone-50 z-10 border-r border-stone-200">
-            Time
+            Hora
           </th>
           {fields.map(field => (
             <th key={field.id} className="p-4 font-bold text-stone-900 text-center border-r border-stone-200 last:border-r-0 min-w-[200px]">

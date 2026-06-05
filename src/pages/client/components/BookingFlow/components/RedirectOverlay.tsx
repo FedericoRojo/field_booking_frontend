@@ -7,10 +7,10 @@ export function RedirectOverlay() {
         <CreditCard className="w-8 h-8 text-blue-600 animate-pulse" />
       </div>
       <h2 className="text-2xl font-bold text-stone-900 mb-2">
-        Redirecting to MercadoPago...
+        Redirigiendo a MercadoPago...
       </h2>
       <p className="text-stone-500 mb-6">
-        You will be redirected to complete your deposit payment.
+        Serás redirigido para completar el pago de la seña.
       </p>
       <div className="flex justify-center">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>

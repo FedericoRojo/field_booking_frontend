@@ -14,7 +14,7 @@ export function DateNavigator({ selectedDate, onChangeDate }: DateNavigatorProps
         disabled={startOfDay(selectedDate).getTime() <= startOfDay(new Date()).getTime()}
         className="px-3 py-2 rounded-lg border border-stone-300 text-sm text-stone-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-stone-50"
       >
-        Previous Day
+        Día Anterior
       </button>
 
       <input
@@ -35,7 +35,7 @@ export function DateNavigator({ selectedDate, onChangeDate }: DateNavigatorProps
         onClick={() => onChangeDate(addDays(selectedDate, 1))}
         className="px-3 py-2 rounded-lg border border-stone-300 text-sm text-stone-700 hover:bg-stone-50"
       >
-        Next Day
+        Día Siguiente
       </button>
 
       <span className="text-sm text-stone-500 ml-1">

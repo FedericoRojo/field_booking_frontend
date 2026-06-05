@@ -44,7 +44,7 @@ export const SlotCard = ({ slot, minHeight, onClick }: SlotCardProps) => {
           <div className="mt-2">{getStatusBadge(slot.reservation.status)}</div>
         </div>
       ) : (
-        <div className="font-medium text-emerald-600 text-sm">Available</div>
+        <div className="font-medium text-emerald-600 text-sm">Disponible</div>
       )}
     </div>
   );

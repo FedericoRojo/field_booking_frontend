@@ -3,6 +3,7 @@ import { FieldType, PricingRule } from '../../models';
 import { fieldService } from '../../services/fieldService';
 import { pricingRuleService } from '../../services/pricingRuleService';
 import { X } from 'lucide-react';
+import { useNotification } from '../../contexts/NotificationContext';
 
 interface Props {
   onClose: () => void;
@@ -12,16 +13,17 @@ interface Props {
 }
 
 const DAYS_OF_WEEK = [
-  { id: 1, name: 'Mon' },
-  { id: 2, name: 'Tue' },
-  { id: 3, name: 'Wed' },
-  { id: 4, name: 'Thu' },
-  { id: 5, name: 'Fri' },
-  { id: 6, name: 'Sat' },
-  { id: 7, name: 'Sun' },
+  { id: 1, name: 'Lun' },
+  { id: 2, name: 'Mar' },
+  { id: 3, name: 'Mié' },
+  { id: 4, name: 'Jue' },
+  { id: 5, name: 'Vie' },
+  { id: 6, name: 'Sáb' },
+  { id: 7, name: 'Dom' },
 ];
 
 export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDelete }: Props) {
+  const { showNotification } = useNotification();
   const [fieldTypes, setFieldTypes] = useState<FieldType[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -64,27 +66,27 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
     event.preventDefault();
 
     if (!selectedFieldTypeId) {
-      alert('Select a field type');
+      showNotification('update', 'Campo requerido', 'Seleccioná un tipo de cancha.');
       return;
     }
 
     if (selectedDays.length === 0) {
-      alert('Select at least one day');
+      showNotification('update', 'Día requerido', 'Seleccioná al menos un día de la semana.');
       return;
     }
 
     if (isEditMode && selectedDays.length !== 1) {
-      alert('Select exactly one day');
+      showNotification('update', 'Selección inválida', 'Seleccioná exactamente un día.');
       return;
     }
 
     if (startTime >= endTime) {
-      alert('Start time must be before end time');
+      showNotification('update', 'Horario inválido', 'La hora de inicio debe ser anterior a la hora de fin.');
       return;
     }
 
     if (!discountPercentage || Number(discountPercentage) < 0 || Number(discountPercentage) > 100) {
-      alert('Discount percentage must be between 0 and 100');
+      showNotification('update', 'Descuento inválido', 'El porcentaje debe estar entre 0 y 100.');
       return;
     }
 
@@ -112,7 +114,13 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
       onSuccess();
     } catch (error) {
       console.error(error);
-      alert(initialRule ? 'Failed to update pricing rule' : 'Failed to create pricing rule');
+      showNotification(
+        'error',
+        initialRule ? 'Error al actualizar' : 'Error al crear',
+        initialRule
+          ? 'No se pudo actualizar la regla de precios.'
+          : 'No se pudo crear la regla de precios.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -120,7 +128,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
 
   const handleDelete = async () => {
     if (!initialRule || !onDelete) return;
-    if (!window.confirm('Delete this pricing rule?')) return;
+    if (!window.confirm('¿Eliminar esta regla de precio?')) return;
 
     setSubmitting(true);
     try {
@@ -128,7 +136,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
       onSuccess();
     } catch (error) {
       console.error(error);
-      alert('Failed to delete pricing rule');
+      showNotification('error', 'Error al eliminar', 'No se pudo eliminar la regla de precios.');
     } finally {
       setSubmitting(false);
     }
@@ -146,7 +154,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
     <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden">
       <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
         <h2 className="text-xl font-bold text-stone-900">
-          {isEditMode ? 'Edit Pricing Rule' : 'Add Pricing Rule'}
+          {isEditMode ? 'Editar Regla de Precio' : 'Añadir Regla de Precio'}
         </h2>
         <button
           onClick={onClose}
@@ -158,14 +166,14 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
 
       <form onSubmit={handleSubmit} className="p-6 space-y-6">
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">Field Type</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Tipo de Cancha</label>
           <select
             required
             value={selectedFieldTypeId}
             onChange={(event) => setSelectedFieldTypeId(Number(event.target.value))}
             className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
           >
-            <option value="">Select field type</option>
+            <option value="">Seleccionar tipo de cancha</option>
             {fieldTypes.map((fieldType) => (
               <option key={fieldType.id} value={fieldType.id}>
                 {fieldType.name}
@@ -175,7 +183,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Days of Week</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Días de la Semana</label>
           <div className="flex flex-wrap gap-2">
             {DAYS_OF_WEEK.map((day) => {
               const isSelected = selectedDays.includes(day.id);
@@ -199,7 +207,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Inicio</label>
             <input
               type="time"
               required
@@ -209,7 +217,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">End Time</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Fin</label>
             <input
               type="time"
               required
@@ -221,7 +229,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">Discount Percentage</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Porcentaje de Descuento</label>
           <input
             type="number"
             required
@@ -231,7 +239,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
             value={discountPercentage}
             onChange={(event) => setDiscountPercentage(event.target.value)}
             className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-            placeholder="e.g. 15"
+            placeholder="ej. 15"
           />
         </div>
 
@@ -244,7 +252,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
                 disabled={submitting}
                 className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-100 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
               >
-                Delete
+                Eliminar
               </button>
             )}
           </div>
@@ -256,7 +264,7 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
               disabled={submitting}
               className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors disabled:opacity-50"
             >
-              Cancel
+              Cancelar
             </button>
             <button
               type="submit"
@@ -266,12 +274,12 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
               {submitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Saving...
+                  Guardando...
                 </>
               ) : isEditMode ? (
-                'Save Changes'
+                'Guardar Cambios'
               ) : (
-                'Save Pricing Rule'
+                'Guardar Regla de Precio'
               )}
             </button>
           </div>

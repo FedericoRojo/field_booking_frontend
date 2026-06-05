@@ -44,10 +44,10 @@ export default function ManualReservations() {
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          Manual Booking
+          Reserva Manual
         </h1>
         <p className="text-stone-500 mt-2">
-          Create reservations manually on behalf of clients. These reservations will bypass the payment gateway.
+          Crea reservas manualmente en nombre de los clientes. Estas reservas omitirán la pasarela de pago.
         </p>
       </div>
 
@@ -69,10 +69,10 @@ export default function ManualReservations() {
                 </h3>
                 <div className="mt-4 flex items-center gap-4 text-sm text-stone-500">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" /> Multiple durations
+                    <Clock className="w-4 h-4" /> Múltiples duraciones
                   </span>
                   <span className="flex items-center gap-1">
-                    <CreditCard className="w-4 h-4" /> Prices vary
+                    <CreditCard className="w-4 h-4" /> Precios variables
                   </span>
                 </div>
               </button>

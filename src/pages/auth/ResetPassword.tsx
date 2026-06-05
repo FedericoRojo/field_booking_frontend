@@ -20,17 +20,17 @@ export default function ResetPassword() {
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-stone-200 text-center">
           <div className="mx-auto h-12 w-12 text-red-500 rounded-full bg-red-50 flex items-center justify-center text-xl font-bold">!</div>
           <h2 className="mt-6 text-2xl font-bold tracking-tight text-stone-900">
-            Invalid link
+            Enlace inválido
           </h2>
           <p className="mt-2 text-sm text-stone-600">
-            The password reset link is invalid or has expired.
+            El enlace para restablecer la contraseña es inválido o ha expirado.
           </p>
           <div className="mt-8">
             <Link
               to="/forgot-password"
               className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
             >
-              Request new link
+              Solicitar nuevo enlace
             </Link>
           </div>
         </div>
@@ -43,12 +43,12 @@ export default function ResetPassword() {
     setError('');
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Las contraseñas no coinciden');
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+      setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
 
@@ -75,17 +75,17 @@ export default function ResetPassword() {
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-stone-200 text-center">
           <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-500" />
           <h2 className="mt-6 text-2xl font-bold tracking-tight text-stone-900">
-            Password reset successful
+            Contraseña restablecida con éxito
           </h2>
           <p className="mt-2 text-sm text-stone-600">
-            Your password has been successfully reset. You will be redirected to the login page shortly.
+            Tu contraseña ha sido restablecida con éxito. Serás redirigido a la página de inicio de sesión en breve.
           </p>
           <div className="mt-8">
             <Link
               to="/login"
               className="w-full flex justify-center py-2.5 px-4 border border-stone-300 rounded-xl shadow-sm text-sm font-semibold text-stone-700 bg-white hover:bg-stone-50 transition-colors"
             >
-              Go to login now
+              Ir al inicio de sesión ahora
             </Link>
           </div>
         </div>
@@ -99,10 +99,10 @@ export default function ResetPassword() {
         <div className="text-center">
           <KeyRound className="mx-auto h-12 w-12 text-emerald-600" />
           <h2 className="mt-6 text-3xl font-bold tracking-tight text-stone-900">
-            Set new password
+            Establecer nueva contraseña
           </h2>
           <p className="mt-2 text-sm text-stone-600">
-            Please enter your new password below.
+            Por favor, ingresa tu nueva contraseña a continuación.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function ResetPassword() {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">New password</label>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Nueva contraseña</label>
               <input
                 type="password"
                 required
@@ -126,7 +126,7 @@ export default function ResetPassword() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">Confirm new password</label>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Confirmar nueva contraseña</label>
               <input
                 type="password"
                 required
@@ -143,7 +143,7 @@ export default function ResetPassword() {
             disabled={loading || !password || !confirmPassword}
             className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors disabled:opacity-50"
           >
-            {loading ? 'Resetting...' : 'Reset password'}
+            {loading ? 'Restableciendo...' : 'Restablecer contraseña'}
           </button>
         </form>
 
@@ -153,7 +153,7 @@ export default function ResetPassword() {
             className="flex items-center text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to login
+            Volver al inicio de sesión
           </Link>
         </div>
       </div>

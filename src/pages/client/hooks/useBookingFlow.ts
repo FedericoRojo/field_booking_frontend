@@ -10,11 +10,13 @@ import {
   Reservation,
 } from "../../../models";
 import { useBookingEngine } from "../../../hooks/useBookingEngine";
+import { useNotification } from "../../../contexts/NotificationContext";
 
 export function useBookingFlow() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const engine = useBookingEngine();
+  const { showNotification } = useNotification();
 
   const [step, setStep] = useState(1);
   const [selectedSlot, setSelectedSlot] = useState<(BookingIntervalOption & {
@@ -26,10 +28,10 @@ export function useBookingFlow() {
   const [reservation, setReservation] = useState<Reservation | null>(null);
 
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       navigate('/login');
     }
-  }, [user, navigate]);
+  }, [user, loading, navigate]);
 
   const handleSelectType = async (type: any) => {
     setStep(2);
@@ -62,7 +64,11 @@ export function useBookingFlow() {
   const handleConfirm = async () => {
     if (!selectedSlot || !user) return;
     if (parseISO(selectedSlot.start_datetime) <= new Date()) {
-      alert("This interval has already passed");
+      showNotification(
+        "update",
+        "Turno expirado",
+        "Este horario ya pasó. Por favor, elegí otro turno disponible.",
+      );
       setStep(2);
       return;
     }
@@ -84,7 +90,11 @@ export function useBookingFlow() {
         setStep(4);
       }
     } catch (e) {
-      alert("Failed to book slot");
+      showNotification(
+        "error",
+        "Error al reservar",
+        "No se pudo completar la reserva. Intentá de nuevo.",
+      );
       engine.setLoading(false);
     }
   };

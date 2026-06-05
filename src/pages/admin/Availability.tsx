@@ -13,8 +13,10 @@ import {
 } from "date-fns";
 import BulkAvailabilityForm from "../../components/admin/BulkAvailabilityForm";
 import { availabilityService } from "../../services/availabilityService";
+import { useNotification } from "../../contexts/NotificationContext";
 
 export default function AvailabilityPricing() {
+  const { showNotification } = useNotification();
   const [availabilities, setAvailabilities] = useState<
     (Availability & { field: Field })[]
   >([]);
@@ -85,7 +87,11 @@ export default function AvailabilityPricing() {
     if (!editingAvailability) return;
 
     if (!editStartTime || !editEndTime || editStartTime >= editEndTime) {
-      alert("Start time must be before end time");
+      showNotification(
+        "update",
+        "Horario inválido",
+        "La hora de inicio debe ser anterior a la hora de fin.",
+      );
       return;
     }
 
@@ -100,14 +106,14 @@ export default function AvailabilityPricing() {
     } catch (error) {
       console.error(error);
       const message = error instanceof Error ? error.message : "Failed to update availability";
-      alert(message);
+      showNotification("error", "Error al guardar", message);
     } finally {
       setSavingAvailability(false);
     }
   };
 
   const handleDeleteAvailability = async (availabilityId: number) => {
-    if (!confirm("Delete this availability? This is only allowed when no reservations exist in its time window.")) {
+    if (!confirm("¿Eliminar esta disponibilidad? Solo está permitido si no hay reservas en este horario.")) {
       return;
     }
 
@@ -118,7 +124,7 @@ export default function AvailabilityPricing() {
     } catch (error) {
       console.error(error);
       const message = error instanceof Error ? error.message : "Failed to delete availability";
-      alert(message);
+      showNotification("error", "Error al eliminar", message);
     } finally {
       setDeletingAvailabilityId(null);
     }
@@ -128,10 +134,10 @@ export default function AvailabilityPricing() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          Availability
+          Disponibilidad
         </h1>
         <p className="text-stone-500 mt-2">
-          Manage field availability schedules.
+          Administra los horarios de disponibilidad de las canchas.
         </p>
       </div>
 
@@ -154,14 +160,14 @@ export default function AvailabilityPricing() {
             <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden max-h-[calc(100vh-2rem)] flex flex-col">
             <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
               <h2 className="text-xl font-bold text-stone-900">
-                Edit Availability - {editingAvailability.field.name}
+                Editar Disponibilidad - {editingAvailability.field.name}
               </h2>
             </div>
 
               <div className="p-6 space-y-6 overflow-y-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Inicio</label>
                   <input
                     type="time"
                     value={editStartTime}
@@ -171,7 +177,7 @@ export default function AvailabilityPricing() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-stone-700 mb-1">End Time</label>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Fin</label>
                   <input
                     type="time"
                     value={editEndTime}
@@ -182,7 +188,7 @@ export default function AvailabilityPricing() {
               </div>
 
               <div className="text-sm text-stone-500">
-                Day is fixed to {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy")}.
+                El día está fijado a {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy")}.
               </div>
 
               <div className="pt-4 border-t border-stone-200 flex justify-end gap-3">
@@ -190,14 +196,14 @@ export default function AvailabilityPricing() {
                   onClick={() => setEditingAvailability(null)}
                   className="px-4 py-2 rounded-lg border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
                 >
-                  Cancel
+                  Cancelar
                 </button>
                 <button
                   onClick={handleSaveAvailabilityEdit}
                   disabled={savingAvailability}
                   className="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50"
                 >
-                  {savingAvailability ? "Saving..." : "Save Changes"}
+                  {savingAvailability ? "Guardando..." : "Guardar Cambios"}
                 </button>
               </div>
             </div>
@@ -217,13 +223,13 @@ export default function AvailabilityPricing() {
             <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
               <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-emerald-600" />
-                Availabilities
+                Disponibilidades
               </h2>
               <button 
                 onClick={() => setShowBulkForm(true)}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                <Plus className="w-4 h-4" /> Add Schedule
+                <Plus className="w-4 h-4" /> Añadir Horario
               </button>
             </div>
 
@@ -232,7 +238,7 @@ export default function AvailabilityPricing() {
                 onClick={() => setWeekStart((prev) => subWeeks(prev, 1))}
                 className="px-3 py-2 rounded-lg border border-stone-300 text-sm text-stone-700 hover:bg-stone-50"
               >
-                Previous Week
+                Semana Anterior
               </button>
               <div className="text-sm font-semibold text-stone-700">
                 {format(weekDays[0], "MMM d, yyyy")} - {format(weekDays[6], "MMM d, yyyy")}
@@ -241,19 +247,19 @@ export default function AvailabilityPricing() {
                 onClick={() => setWeekStart((prev) => addWeeks(prev, 1))}
                 className="px-3 py-2 rounded-lg border border-stone-300 text-sm text-stone-700 hover:bg-stone-50"
               >
-                Next Week
+                Semana Siguiente
               </button>
             </div>
 
             <div className="overflow-x-auto">
               {fields.length === 0 ? (
-                <div className="p-8 text-center text-stone-500">No fields found.</div>
+                <div className="p-8 text-center text-stone-500">No se encontraron canchas.</div>
               ) : (
                 <table className="min-w-full border-collapse">
                   <thead>
                     <tr>
                       <th className="text-left p-3 bg-stone-50 border-b border-r border-stone-200 min-w-[160px] text-sm font-semibold text-stone-700">
-                        Day
+                        Día
                       </th>
                       {fields.map((field) => (
                         <th
@@ -325,7 +331,7 @@ export default function AvailabilityPricing() {
 
               {availabilities.length === 0 && (
                 <div className="p-8 text-center text-stone-500 border-t border-stone-100">
-                  No availabilities found.
+                  No se encontraron disponibilidades.
                 </div>
               )}
             </div>

@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { Calendar, Clock, MapPin, DollarSign } from "lucide-react";
+import { Calendar, Clock, MapPin } from "lucide-react";
 import { ClientReservationResponse } from "../../../../services/reservationService";
 import { StatusBadge } from "./StatusBadge";
 import { ReservationActions } from "./ReservationActions";
@@ -20,12 +20,12 @@ export function ReservationCard({
   const start = parseISO(res.start_datetime);
   const end = parseISO(res.end_datetime);
   const isUpcoming = checkIsUpcoming(res);
+  const { payment_summary: ps } = res;
 
   return (
     <div
-      className={`bg-white rounded-2xl shadow-sm border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all ${
-        isUpcoming ? "border-emerald-200" : "border-stone-200 opacity-75"
-      }`}
+      className={`bg-white rounded-2xl shadow-sm border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all ${isUpcoming ? "border-emerald-200" : "border-stone-200 opacity-75"
+        }`}
     >
       <div className="flex-1">
         <div className="flex items-center gap-3 mb-3">
@@ -52,9 +52,36 @@ export function ReservationCard({
             <MapPin className="w-4 h-4 text-stone-400" />
             {res.field.name}
           </div>
-          <div className="flex items-center gap-2 font-semibold text-emerald-700">
-            <DollarSign className="w-4 h-4" />
-            {formatTurnPrice(res.final_price)}
+
+          {/* Payment breakdown — spans both columns */}
+          <div className="col-span-1 sm:col-span-2 mt-2 rounded-xl bg-stone-50 border border-stone-100 px-4 py-3 space-y-1.5 text-sm">
+            <div className="flex justify-between text-stone-500">
+              <span>Precio total</span>
+              <span className="font-semibold text-stone-800">{formatTurnPrice(res.final_price)}</span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-stone-500">Seña</span>
+              <span className={ps.deposit_paid ? "text-emerald-600 font-medium" : "text-amber-600"}>
+                {formatTurnPrice(ps.deposit_amount)}{" "}
+                <span className="text-xs font-normal">({ps.deposit_paid ? "pagada ✓" : "pendiente"})</span>
+              </span>
+            </div>
+
+            {ps.remaining_amount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-stone-500">Resto</span>
+                <span className={ps.remaining_paid ? "text-emerald-600 font-medium" : "text-amber-600"}>
+                  {formatTurnPrice(ps.remaining_amount)}{" "}
+                  <span className="text-xs font-normal">({ps.remaining_paid ? "pagado ✓" : "pendiente"})</span>
+                </span>
+              </div>
+            )}
+
+            <div className="flex justify-between border-t border-stone-200 pt-1.5 mt-1">
+              <span className="text-stone-500">Total pagado</span>
+              <span className="font-bold text-emerald-700">{formatTurnPrice(ps.total_paid)}</span>
+            </div>
           </div>
         </div>
       </div>

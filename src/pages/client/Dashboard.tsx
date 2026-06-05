@@ -9,7 +9,7 @@ import { ReservationCard } from "./components/Dashboard/ReservationCard";
 import { PaginationControls } from "./components/Dashboard/PaginationControls";
 
 export default function ClientDashboard() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const {
@@ -28,19 +28,19 @@ export default function ClientDashboard() {
   });
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       navigate("/login");
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          My Reservations
+          Mis Reservas
         </h1>
         <p className="text-stone-500 mt-2">
-          View and manage your upcoming and past bookings.
+          Revisa y administra tus reservas próximas y pasadas.
         </p>
       </div>
 

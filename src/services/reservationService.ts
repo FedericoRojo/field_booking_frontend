@@ -1,4 +1,4 @@
-import { Field, FieldType, Reservation, ReservationStatusEnum, User } from '../models';
+import { Field, FieldType, Reservation, ReservationStatusEnum, User, PaymentSummary } from '../models';
 import { AdminScheduleResponse } from '../models/schedule';
 import { authorizedFetch } from './authFetch';
 import { fieldService } from './fieldService';
@@ -19,6 +19,7 @@ type FixedTurnResult = {
 export type ClientReservationResponse = Reservation & {
   field: Field;
   fieldType: FieldType;
+  payment_summary: PaymentSummary;
 };
 
 export type PaginatedReservationsResponse = {

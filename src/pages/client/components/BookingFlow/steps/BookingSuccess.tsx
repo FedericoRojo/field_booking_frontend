@@ -13,17 +13,17 @@ export function BookingSuccess({ reservation, onReset }: BookingSuccessProps) {
         <CheckCircle2 className="w-8 h-8" />
       </div>
       <h2 className="text-2xl font-bold text-stone-900 mb-2">
-        Booking Confirmed!
+        ¡Reserva Confirmada!
       </h2>
       <p className="text-stone-500 mb-8">
-        Your reservation #{reservation.id} has been successfully created.
+        Tu reserva #{reservation.id} ha sido creada con éxito.
       </p>
 
       <button
         onClick={onReset}
         className="py-3 px-6 rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 transition-colors"
       >
-        Book Another Field
+        Reservar Otra Cancha
       </button>
     </div>
   );

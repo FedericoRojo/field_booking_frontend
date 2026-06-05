@@ -15,27 +15,27 @@ export default function BookingPending() {
       </div>
 
       <h1 className="text-3xl font-bold tracking-tight text-stone-900 mb-3">
-        Payment Processing
+        Procesando Pago
       </h1>
       <p className="text-stone-500 mb-2">
-        Your payment is being processed. This usually takes a few minutes.
+        Tu pago está siendo procesado. Esto usualmente toma unos minutos.
       </p>
       <p className="text-stone-500 mb-6">
-        Once confirmed, your reservation will be updated automatically — you
-        can check the status in your dashboard.
+        Una vez confirmado, tu reserva se actualizará automáticamente — puedes
+        verificar el estado en tu panel.
       </p>
 
       {(paymentId || externalReference) && (
         <div className="bg-stone-50 rounded-xl border border-stone-200 p-4 mb-8 inline-block text-left text-sm text-stone-600">
           {paymentId && (
             <p>
-              <span className="font-medium text-stone-700">Payment ID:</span>{" "}
+              <span className="font-medium text-stone-700">ID de Pago:</span>{" "}
               {paymentId}
             </p>
           )}
           {externalReference && (
             <p className="mt-1">
-              <span className="font-medium text-stone-700">Reference:</span>{" "}
+              <span className="font-medium text-stone-700">Referencia:</span>{" "}
               {externalReference}
             </p>
           )}
@@ -48,13 +48,13 @@ export default function BookingPending() {
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 text-white font-semibold hover:bg-amber-600 transition-colors shadow-sm"
         >
           <Calendar className="w-4 h-4" />
-          Check Status
+          Verificar Estado
         </button>
         <button
           onClick={() => navigate("/")}
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
         >
-          Back to Home
+          Volver al Inicio
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

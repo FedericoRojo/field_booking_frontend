@@ -1,31 +1,21 @@
-import { RoleEnum, User } from '../models';
-import { authorizedFetch } from './authFetch';
-
+import { User } from '../models';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
-const users: User[] = [];
-
 
 type AuthResponse = {
   result: User;
-  token: string;
-  expiresIn: string;
 };
-
-function normalizeToken(token: string): string {
-  return token.replace(/^Bearer\s+/i, '');
-}
 
 async function parseAuthResponse(response: Response): Promise<AuthResponse> {
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message = payload?.error || payload?.message || 'Authentication request failed';
+    const message = payload?.error || payload?.message || 'La solicitud de autenticación falló';
     throw new Error(message);
   }
 
   if (!payload?.result) {
-    throw new Error('Invalid authentication response');
+    throw new Error('Respuesta de autenticación inválida');
   }
 
   return payload as AuthResponse;
@@ -33,23 +23,21 @@ async function parseAuthResponse(response: Response): Promise<AuthResponse> {
 
 export const authService = {
   async login(email: string, password: string): Promise<User> {
-    
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
 
-    const { result, token } = await parseAuthResponse(response);
-    
-    localStorage.setItem('auth_token', normalizeToken(token));
-
+    const { result } = await parseAuthResponse(response);
     return result;
   },
 
   async register(data: { name: string; email: string; phone: string; password: string }): Promise<User> {
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: data.name,
@@ -59,8 +47,7 @@ export const authService = {
       }),
     });
 
-    const { result, token } = await parseAuthResponse(response);
-    localStorage.setItem('auth_token', normalizeToken(token));
+    const { result } = await parseAuthResponse(response);
 
     return {
       ...result,
@@ -68,21 +55,21 @@ export const authService = {
     };
   },
 
-  async googleLogin(googleData: { email: string; name: string; picture?: string }): Promise<User> {
-    let user = users.find(u => u.email === googleData.email);
+  async fetchMe(): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      method: 'GET',
+      credentials: 'include',
+    });
 
-    if (!user) {
-      user = {
-        id: Math.max(...users.map(u => u.id), 0) + 1,
-        role_id: RoleEnum.BASIC,
-        name: googleData.name,
-        email: googleData.email,
-        is_reliable: true,
-        created_at: new Date().toISOString(),
-      };
-      users.push(user);
-    }
-    return user;
+    const { result } = await parseAuthResponse(response);
+    return result;
+  },
+
+  async logout(): Promise<void> {
+    await fetch(`${API_BASE_URL}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
   },
 
   async forgotPassword(email: string): Promise<{ message: string }> {
@@ -94,7 +81,7 @@ export const authService = {
 
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
-      throw new Error(payload?.error || 'Failed to request password reset');
+      throw new Error(payload?.error || 'Error al solicitar el restablecimiento de contraseña');
     }
 
     return payload as { message: string };
@@ -109,7 +96,7 @@ export const authService = {
 
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
-      throw new Error(payload?.error || 'Failed to reset password');
+      throw new Error(payload?.error || 'Error al restablecer la contraseña');
     }
 
     return payload as { message: string };

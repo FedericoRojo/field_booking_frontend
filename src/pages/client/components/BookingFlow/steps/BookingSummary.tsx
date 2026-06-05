@@ -33,14 +33,14 @@ export function BookingSummary({
     <div className="max-w-md mx-auto">
       <div className="bg-stone-50 rounded-xl p-6 border border-stone-200 mb-6">
         <h3 className="text-lg font-bold text-stone-900 mb-4 border-b border-stone-200 pb-4">
-          Reservation Summary
+          Resumen de la Reserva
         </h3>
 
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <MapPin className="w-5 h-5 text-stone-400 mt-0.5" />
             <div>
-              <p className="text-sm text-stone-500 font-medium">Sport & Field</p>
+              <p className="text-sm text-stone-500 font-medium">Deporte y Cancha</p>
               <p className="text-base font-semibold text-stone-900">
                 {selectedType.name} - {selectedSlot.field_name}
               </p>
@@ -50,7 +50,7 @@ export function BookingSummary({
           <div className="flex items-start gap-3">
             <CalendarIcon className="w-5 h-5 text-stone-400 mt-0.5" />
             <div>
-              <p className="text-sm text-stone-500 font-medium">Date & Time</p>
+              <p className="text-sm text-stone-500 font-medium">Fecha y Hora</p>
               <p className="text-base font-semibold text-stone-900">
                 {format(parseISO(selectedSlot.start_datetime), "EEEE, MMMM d, yyyy")}
               </p>
@@ -70,13 +70,13 @@ export function BookingSummary({
           onClick={onBack}
           className="flex-1 py-3 px-4 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
         >
-          Back
+          Atrás
         </button>
         <button
           onClick={onConfirm}
           className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
         >
-          Confirm Booking
+          Confirmar Reserva
         </button>
       </div>
     </div>

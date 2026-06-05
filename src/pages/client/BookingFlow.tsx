@@ -36,15 +36,15 @@ export default function BookingFlow() {
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          Book a Field
+          Reservar una Cancha
         </h1>
         <p className="text-stone-500 mt-2">
-          Select a sport, choose a time, and confirm your reservation.
+          Selecciona un deporte, elige un horario y confirma tu reserva.
         </p>
       </div>
 
       {/* Progress Bar */}
-      <StepProgressBar currentStep={step} steps={["Sport", "Time", "Confirm", "Done"]} />
+      <StepProgressBar currentStep={step} steps={["Deporte", "Horario", "Confirmar", "Listo"]} />
 
       {/* Step Content */}
       <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
@@ -69,10 +69,10 @@ export default function BookingFlow() {
                     <div className="mt-4 flex items-center gap-4 text-sm text-stone-500">
                       <span className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />{" "}
-                        Multiple durations
+                        Múltiples duraciones
                       </span>
                       <span className="flex items-center gap-1">
-                        <CreditCard className="w-4 h-4" /> From $
+                        <CreditCard className="w-4 h-4" /> Desde $
                         variable
                       </span>
                     </div>

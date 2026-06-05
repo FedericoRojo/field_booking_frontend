@@ -61,40 +61,40 @@ export const GuestDataModal = ({ slot, onClose, onSuccess }: GuestDataModalProps
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md border border-stone-200">
-        <h2 className="text-xl font-bold mb-4 text-stone-900">Confirm Manual Booking</h2>
+        <h2 className="text-xl font-bold mb-4 text-stone-900">Confirmar Reserva Manual</h2>
 
         <div className="mb-6 text-sm bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2">
           <p className="flex justify-between">
-            <span className="text-stone-500">Field:</span>
+            <span className="text-stone-500">Cancha:</span>
             <span className="font-semibold text-stone-900">{slot.field_name}</span>
           </p>
           <p className="flex justify-between">
-            <span className="text-stone-500">Time:</span>
+            <span className="text-stone-500">Hora:</span>
             <span className="font-semibold text-stone-900">
               {formatTime(slot.start_datetime)} - {formatTime(slot.end_datetime)}
             </span>
           </p>
           <p className="flex justify-between">
-            <span className="text-stone-500">Final Price:</span>
+            <span className="text-stone-500">Precio Final:</span>
             <span className="font-semibold text-emerald-600">${slot.price}</span>
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-stone-700">Guest Name</label>
+            <label className="block text-sm font-medium mb-1 text-stone-700">Nombre del Cliente</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full border border-stone-300 p-2.5 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-              placeholder="e.g. John Doe"
+              placeholder="ej. Juan Pérez"
               disabled={isSubmitting}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1 text-stone-700">Guest Phone</label>
+            <label className="block text-sm font-medium mb-1 text-stone-700">Teléfono del Cliente</label>
             <input
               type="tel"
               value={phone}
@@ -144,14 +144,14 @@ export const GuestDataModal = ({ slot, onClose, onSuccess }: GuestDataModalProps
               className="px-4 py-2.5 text-stone-600 font-medium hover:bg-stone-100 rounded-xl transition-colors"
               disabled={isSubmitting}
             >
-              Cancel
+              Cancelar
             </button>
             <button
               type="submit"
               className="px-4 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 disabled:bg-emerald-300 transition-colors"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Confirming...' : 'Confirm Booking'}
+              {isSubmitting ? 'Confirmando...' : 'Confirmar Reserva'}
             </button>
           </div>
         </form>

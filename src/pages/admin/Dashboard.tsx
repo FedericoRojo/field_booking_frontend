@@ -21,10 +21,10 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-            Schedule Dashboard
+            Panel de Horarios
           </h1>
           <p className="text-stone-500 mt-2">
-            Manage all reservations and field statuses.
+            Administra todas las reservas y estados de canchas.
           </p>
         </div>
 

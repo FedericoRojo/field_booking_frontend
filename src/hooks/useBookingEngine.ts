@@ -31,7 +31,7 @@ export function useBookingEngine() {
       setFieldTypes(types);
       setDepositPercentage(config.deposit_percentage);
     } catch (error) {
-      console.error("Failed to load initial data", error);
+      console.error("Error al cargar datos iniciales", error);
     } finally {
       setLoading(false);
     }

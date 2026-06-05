@@ -32,13 +32,13 @@ export function TimeSlotPicker({
     <div>
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold">
-          Available Slots for {selectedType.name}
+          Horarios Disponibles para {selectedType.name}
         </h3>
         <button
           onClick={onChangeSport}
           className="text-sm text-emerald-600 font-medium hover:underline"
         >
-          Change Sport
+          Cambiar Deporte
         </button>
       </div>
 

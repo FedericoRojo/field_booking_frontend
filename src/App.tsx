@@ -4,8 +4,9 @@
  */
 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './contexts/AuthContext';
+import { NotificationProvider } from './contexts/NotificationContext';
+import Notification from './components/Notification';
 import Layout from "./components/Layout";
 import BookingFlow from "./pages/client/BookingFlow";
 import BookingSuccess from "./pages/client/BookingSuccess";
@@ -14,6 +15,7 @@ import BookingFailure from "./pages/client/BookingFailure";
 import ClientDashboard from "./pages/client/Dashboard";
 import Profile from "./pages/client/Profile";
 import AdminDashboard from "./pages/admin/Dashboard";
+import MetricsDashboard from "./pages/admin/Metrics";
 import ResourceManagement from "./pages/admin/ResourceManagement";
 import AvailabilityPricing from "./pages/admin/Availability";
 import FixedTurns from "./pages/admin/FixedTurns";
@@ -24,11 +26,8 @@ import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 
 export default function App() {
-  // Use environment variable or a fallback for development
-  const clientId = (import.meta as any).env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID';
-
   return (
-    <GoogleOAuthProvider clientId={clientId}>
+    <NotificationProvider>
       <AuthProvider>
         <Router>
           <Routes>
@@ -46,14 +45,17 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
 
               <Route path="admin" element={<AdminDashboard />} />
+              <Route path="admin/metrics" element={<MetricsDashboard />} />
               <Route path="admin/manual-booking" element={<ManualReservations />} />
               <Route path="admin/resources" element={<ResourceManagement />} />
               <Route path="admin/availability" element={<AvailabilityPricing />} />
               {/* <Route path="admin/fixed-turns" element={<FixedTurns />} /> */}
             </Route>
           </Routes>
+          {/* Global notification toast — mounted outside routes so it persists across navigation */}
+          <Notification />
         </Router>
       </AuthProvider>
-    </GoogleOAuthProvider>
+    </NotificationProvider>
   );
 }

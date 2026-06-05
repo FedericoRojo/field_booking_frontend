@@ -15,27 +15,27 @@ export default function BookingFailure() {
       </div>
 
       <h1 className="text-3xl font-bold tracking-tight text-stone-900 mb-3">
-        Payment Failed
+        Pago Fallido
       </h1>
       <p className="text-stone-500 mb-2">
-        Your payment could not be processed. Your reservation is still pending.
+        Tu pago no pudo ser procesado. Tu reserva aún está pendiente.
       </p>
       <p className="text-stone-500 mb-6">
-        You can try again by creating a new booking, or contact support if the
-        problem persists.
+        Puedes intentarlo de nuevo creando una nueva reserva, o contactar a soporte si el
+        problema persiste.
       </p>
 
       {(paymentId || externalReference) && (
         <div className="bg-stone-50 rounded-xl border border-stone-200 p-4 mb-8 inline-block text-left text-sm text-stone-600">
           {paymentId && (
             <p>
-              <span className="font-medium text-stone-700">Payment ID:</span>{" "}
+              <span className="font-medium text-stone-700">ID de Pago:</span>{" "}
               {paymentId}
             </p>
           )}
           {externalReference && (
             <p className="mt-1">
-              <span className="font-medium text-stone-700">Reference:</span>{" "}
+              <span className="font-medium text-stone-700">Referencia:</span>{" "}
               {externalReference}
             </p>
           )}
@@ -48,13 +48,13 @@ export default function BookingFailure() {
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 transition-colors shadow-sm"
         >
           <RefreshCw className="w-4 h-4" />
-          Try Again
+          Intentar de Nuevo
         </button>
         <button
           onClick={() => navigate("/dashboard")}
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
         >
-          My Reservations
+          Mis Reservas
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

@@ -5,13 +5,13 @@ import { reservationService } from '../../services/reservationService';
 import { CalendarDays, Search, Save } from 'lucide-react';
 
 const DAYS_OF_WEEK = [
-  { id: 1, label: 'Mon' },
-  { id: 2, label: 'Tue' },
-  { id: 3, label: 'Wed' },
-  { id: 4, label: 'Thu' },
-  { id: 5, label: 'Fri' },
-  { id: 6, label: 'Sat' },
-  { id: 7, label: 'Sun' },
+  { id: 1, label: 'Lun' },
+  { id: 2, label: 'Mar' },
+  { id: 3, label: 'Mié' },
+  { id: 4, label: 'Jue' },
+  { id: 5, label: 'Vie' },
+  { id: 6, label: 'Sáb' },
+  { id: 7, label: 'Dom' },
 ];
 
 type SearchUser = Pick<User, 'id' | 'name' | 'email' | 'phone' | 'role_id'>;
@@ -49,7 +49,7 @@ export default function FixedTurns() {
         const data = await fieldService.getFields();
         setFields(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load fields');
+        setError(err instanceof Error ? err.message : 'Error al cargar las canchas');
       } finally {
         setLoading(false);
       }
@@ -60,7 +60,7 @@ export default function FixedTurns() {
 
   const handleSearchUser = async () => {
     if (!email.trim()) {
-      setError('Email is required');
+      setError('El correo electrónico es requerido');
       return;
     }
 
@@ -73,7 +73,7 @@ export default function FixedTurns() {
       setSelectedUser(user);
     } catch (err) {
       setSelectedUser(null);
-      setError(err instanceof Error ? err.message : 'User not found');
+      setError(err instanceof Error ? err.message : 'Usuario no encontrado');
     } finally {
       setSearchingUser(false);
     }
@@ -90,27 +90,27 @@ export default function FixedTurns() {
     setResultMessage('');
 
     if (!selectedUser) {
-      setError('Search and select a user first');
+      setError('Busca y selecciona un usuario primero');
       return;
     }
 
     if (!fieldId) {
-      setError('Select a field');
+      setError('Selecciona una cancha');
       return;
     }
 
     if (daysOfWeek.length === 0) {
-      setError('Select at least one day of week');
+      setError('Selecciona al menos un día de la semana');
       return;
     }
 
     if (!startTime) {
-      setError('Select a start time');
+      setError('Selecciona una hora de inicio');
       return;
     }
 
     if (!validFrom || !validUntil || validUntil < validFrom) {
-      setError('Invalid validity range');
+      setError('Rango de validez inválido');
       return;
     }
 
@@ -127,10 +127,10 @@ export default function FixedTurns() {
       });
 
       setResultMessage(
-        `Created ${result.createdCount} fixed turns. Skipped ${result.skippedCount}.`,
+        `Se crearon ${result.createdCount} turnos fijos. Se omitieron ${result.skippedCount}.`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create fixed turns');
+      setError(err instanceof Error ? err.message : 'Error al crear turnos fijos');
     } finally {
       setSubmitting(false);
     }
@@ -139,15 +139,15 @@ export default function FixedTurns() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900">Fixed Turns</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900">Turnos Fijos</h1>
         <p className="text-stone-500 mt-2">
-          Assign recurring reservations for a user by weekday, hour, field, and date range.
+          Asigna reservas recurrentes para un usuario por día, hora, cancha y rango de fechas.
         </p>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 space-y-6">
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">User Email</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Email del Usuario</label>
           <div className="flex gap-2">
             <input
               value={email}
@@ -161,25 +161,25 @@ export default function FixedTurns() {
               className="px-4 py-2 rounded-lg bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 disabled:opacity-50 flex items-center gap-2"
             >
               <Search className="w-4 h-4" />
-              {searchingUser ? 'Searching...' : 'Search'}
+              {searchingUser ? 'Buscando...' : 'Buscar'}
             </button>
           </div>
 
           {selectedUser && (
             <div className="mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
-              User: <strong>{selectedUser.name}</strong> ({selectedUser.email})
+              Usuario: <strong>{selectedUser.name}</strong> ({selectedUser.email})
             </div>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">Field</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Cancha</label>
           <select
             value={fieldId}
             onChange={(event) => setFieldId(event.target.value)}
             className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
           >
-            <option value="">Select field</option>
+            <option value="">Seleccionar cancha</option>
             {fields.map((field) => (
               <option key={field.id} value={field.id}>
                 {field.name} ({field.fieldType.name})
@@ -189,7 +189,7 @@ export default function FixedTurns() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Days of Week</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Días de la Semana</label>
           <div className="flex flex-wrap gap-2">
             {DAYS_OF_WEEK.map((day) => {
               const selected = daysOfWeek.includes(day.id);
@@ -213,7 +213,7 @@ export default function FixedTurns() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Inicio</label>
             <input
               type="time"
               value={startTime}
@@ -223,7 +223,7 @@ export default function FixedTurns() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Valid From</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Válido Desde</label>
             <input
               type="date"
               value={validFrom}
@@ -233,7 +233,7 @@ export default function FixedTurns() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Valid Until</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Válido Hasta</label>
             <input
               type="date"
               value={validUntil}
@@ -262,7 +262,7 @@ export default function FixedTurns() {
             className="px-6 py-2.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
-            {submitting ? 'Creating...' : 'Create Fixed Turns'}
+            {submitting ? 'Creando...' : 'Crear Turnos Fijos'}
           </button>
         </div>
       </div>

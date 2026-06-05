@@ -12,7 +12,7 @@ export function PriceBreakdown({ price, depositPercentage }: PriceBreakdownProps
   return (
     <div className="mt-6 pt-4 border-t border-stone-200 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-stone-600 font-medium">Total Price</span>
+        <span className="text-stone-600 font-medium">Precio Total</span>
         <span className="text-2xl font-bold text-emerald-600">${price}</span>
       </div>
 
@@ -21,23 +21,23 @@ export function PriceBreakdown({ price, depositPercentage }: PriceBreakdownProps
           <div className="flex items-center gap-2 mb-2">
             <CreditCard className="w-4 h-4 text-blue-500" />
             <span className="text-sm font-semibold text-stone-700">
-              Payment Breakdown
+              Desglose de Pago
             </span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-stone-500">
-              Deposit (seña) — {depositPercentage}%
+              Seña — {depositPercentage}%
             </span>
             <span className="font-semibold text-blue-600">${depositAmount}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-stone-500">
-              Remainder — payable in person
+              Resto — a pagar en el lugar
             </span>
             <span className="font-semibold text-stone-600">${remainder}</span>
           </div>
           <p className="text-xs text-stone-400 pt-1 border-t border-stone-100">
-            You will be redirected to MercadoPago to pay the deposit.
+            Serás redirigido a MercadoPago para pagar la seña.
           </p>
         </div>
       )}

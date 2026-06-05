@@ -1,5 +1,6 @@
 import { useAuth } from "../../../contexts/AuthContext";
 import { reservationService } from "../../../services/reservationService";
+import { useNotification } from "../../../contexts/NotificationContext";
 
 interface UseReservationActionsProps {
   page: number;
@@ -13,6 +14,7 @@ export function useReservationActions({
   setLoading,
 }: UseReservationActionsProps) {
   const { user } = useAuth();
+  const { showNotification } = useNotification();
 
   const handleCancel = async (id: number) => {
     if (!user) return;
@@ -22,7 +24,11 @@ export function useReservationActions({
         await loadReservations(page);
       } catch (error) {
         console.error(error);
-        window.alert("Could not cancel reservation");
+        showNotification(
+          "error",
+          "Error al cancelar",
+          "No se pudo cancelar la reserva. Intentá de nuevo.",
+        );
       }
     }
   };
@@ -37,7 +43,11 @@ export function useReservationActions({
       }
     } catch (error) {
       console.error(error);
-      window.alert("Could not retry payment. Please try again later.");
+      showNotification(
+        "error",
+        "Error al reintentar pago",
+        "No se pudo procesar el pago. Intentá de nuevo más tarde.",
+      );
       setLoading(false);
     }
   };

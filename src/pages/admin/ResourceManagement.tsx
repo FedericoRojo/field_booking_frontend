@@ -6,13 +6,13 @@ import { pricingRuleService } from "../../services/pricingRuleService";
 import PricingRuleForm from "../../components/admin/PricingRuleForm";
 
 const DAY_LABELS: Record<number, string> = {
-  1: "Mon",
-  2: "Tue",
-  3: "Wed",
-  4: "Thu",
-  5: "Fri",
-  6: "Sat",
-  7: "Sun",
+  1: "Lun",
+  2: "Mar",
+  3: "Mié",
+  4: "Jue",
+  5: "Vie",
+  6: "Sáb",
+  7: "Dom",
 };
 
 export default function ResourceManagement() {
@@ -62,7 +62,7 @@ export default function ResourceManagement() {
       setFields(flds);
       setPricingRules(rules);
     } catch (err: any) {
-      setError(err?.message || "Failed to load resources");
+      setError(err?.message || "Error al cargar recursos");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export default function ResourceManagement() {
     const name = fieldTypeForm.name.trim();
 
     if (!name) {
-      setError("Field type name is required");
+      setError("El nombre del tipo de cancha es requerido");
       return;
     }
 
@@ -92,7 +92,7 @@ export default function ResourceManagement() {
       setFieldTypeForm({ name: "" });
       await loadData();
     } catch (err: any) {
-      setError(err?.message || "Failed to save field type");
+      setError(err?.message || "Error al guardar el tipo de cancha");
     }
   };
 
@@ -102,17 +102,17 @@ export default function ResourceManagement() {
     const price_per_slot = Number(durationPriceForm.price_per_slot);
 
     if (Number.isNaN(field_type_id) || field_type_id <= 0) {
-      setError('Select a field type');
+      setError('Selecciona un tipo de cancha');
       return;
     }
 
     if (Number.isNaN(slot_duration_minutes) || slot_duration_minutes <= 0) {
-      setError('Duration must be greater than 0');
+      setError('La duración debe ser mayor a 0');
       return;
     }
 
     if (Number.isNaN(price_per_slot) || price_per_slot < 0) {
-      setError('Price must be >= 0');
+      setError('El precio debe ser >= 0');
       return;
     }
 
@@ -137,25 +137,25 @@ export default function ResourceManagement() {
       setDurationPriceForm({ field_type_id: '', slot_duration_minutes: '', price_per_slot: '' });
       await loadData();
     } catch (err: any) {
-      setError(err?.message || 'Failed to save duration price');
+      setError(err?.message || 'Error al guardar el precio de duración');
     }
   };
 
   const handleCreateField = async () => {
     const name = fieldForm.name.trim();
     if (!name) {
-      setError("Field name is required");
+      setError("El nombre de la cancha es requerido");
       return;
     }
 
     if (fieldTypes.length === 0) {
-      setError("Create a field type first");
+      setError("Crea un tipo de cancha primero");
       return;
     }
 
     const field_type_id = Number(fieldForm.field_type_id);
     if (Number.isNaN(field_type_id)) {
-      setError("Field type ID must be a number");
+      setError("El ID del tipo de cancha debe ser numérico");
       return;
     }
 
@@ -171,7 +171,7 @@ export default function ResourceManagement() {
       setFieldForm({ name: "", field_type_id: "" });
       await loadData();
     } catch (err: any) {
-      setError(err?.message || "Failed to save field");
+      setError(err?.message || "Error al guardar la cancha");
     }
   };
 
@@ -217,38 +217,38 @@ export default function ResourceManagement() {
   };
 
   const handleDeleteFieldType = async (id: number) => {
-    if (!window.confirm("Delete this field type?")) return;
+    if (!window.confirm("¿Eliminar este tipo de cancha?")) return;
 
     try {
       setError("");
       await fieldService.deleteFieldType(id);
       await loadData();
     } catch (err: any) {
-      setError(err?.message || "Failed to delete field type");
+      setError(err?.message || "Error al eliminar el tipo de cancha");
     }
   };
 
   const handleDeleteField = async (id: number) => {
-    if (!window.confirm("Delete this field?")) return;
+    if (!window.confirm("¿Eliminar esta cancha?")) return;
 
     try {
       setError("");
       await fieldService.deleteField(id);
       await loadData();
     } catch (err: any) {
-      setError(err?.message || "Failed to delete field");
+      setError(err?.message || "Error al eliminar la cancha");
     }
   };
 
   const handleDeleteDurationPrice = async (id: number) => {
-    if (!window.confirm('Delete this duration price?')) return;
+    if (!window.confirm('¿Eliminar este precio de duración?')) return;
 
     try {
       setError('');
       await fieldService.deleteFieldTypeDurationPrice(id);
       await loadData();
     } catch (err: any) {
-      setError(err?.message || 'Failed to delete duration price');
+      setError(err?.message || 'Error al eliminar el precio de duración');
     }
   };
 
@@ -270,7 +270,7 @@ export default function ResourceManagement() {
   };
 
   const handleDeletePricingRule = async (id: number) => {
-    if (!window.confirm('Delete this pricing rule?')) return;
+    if (!window.confirm('¿Eliminar esta regla de precio?')) return;
 
     try {
       setError('');
@@ -278,7 +278,7 @@ export default function ResourceManagement() {
       await loadData();
       closePricingRuleForm();
     } catch (err: any) {
-      setError(err?.message || 'Failed to delete pricing rule');
+      setError(err?.message || 'Error al eliminar la regla de precio');
     }
   };
 
@@ -290,10 +290,10 @@ export default function ResourceManagement() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          Resource Management
+          Gestión de Recursos
         </h1>
         <p className="text-stone-500 mt-2">
-          Manage field types, individual fields, and pricing rules.
+          Administra tipos de canchas, canchas individuales y reglas de precios.
         </p>
         {error && (
           <div className="mt-4 bg-red-50 text-red-700 p-3 rounded-xl text-sm font-medium">
@@ -313,7 +313,7 @@ export default function ResourceManagement() {
             <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
               <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-emerald-600" />
-                Field Types
+                Tipos de Canchas
               </h2>
               <button
                 onClick={() => {
@@ -324,7 +324,7 @@ export default function ResourceManagement() {
                 }}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                <Plus className="w-4 h-4" /> Add Type
+                <Plus className="w-4 h-4" /> Añadir Tipo
               </button>
             </div>
 
@@ -364,14 +364,14 @@ export default function ResourceManagement() {
                             onClick={() => openEditDurationPriceModal(durationPrice)}
                             className="font-mono bg-stone-100 px-2 py-0.5 rounded text-stone-600 hover:bg-stone-200"
                           >
-                            {durationPrice.slot_duration_minutes} mins - ${durationPrice.price_per_slot}
+                            {durationPrice.slot_duration_minutes} min - ${durationPrice.price_per_slot}
                           </button>
                         ))}
                       <button
                         onClick={() => openCreateDurationPriceModal(type.id)}
                         className="text-xs font-semibold px-2 py-1 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                       >
-                        + Duration
+                        + Duración
                       </button>
                     </div>
                   </div>
@@ -379,7 +379,7 @@ export default function ResourceManagement() {
               ))}
               {fieldTypes.length === 0 && (
                 <div className="p-8 text-center text-stone-500">
-                  No field types found.
+                  No se encontraron tipos de canchas.
                 </div>
               )}
             </div>
@@ -390,13 +390,13 @@ export default function ResourceManagement() {
             <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
               <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-emerald-600" />
-                Fields
+                Canchas
               </h2>
               <button
                 onClick={() => {
                   setError("");
                   if (fieldTypes.length === 0) {
-                    setError("Create a field type first");
+                    setError("Crea un tipo de cancha primero");
                     return;
                   }
                   setEditingFieldId(null);
@@ -405,7 +405,7 @@ export default function ResourceManagement() {
                 }}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                <Plus className="w-4 h-4" /> Add Field
+                <Plus className="w-4 h-4" /> Añadir Cancha
               </button>
             </div>
 
@@ -443,7 +443,7 @@ export default function ResourceManagement() {
               ))}
               {fields.length === 0 && (
                 <div className="p-8 text-center text-stone-500">
-                  No fields found.
+                  No se encontraron canchas.
                 </div>
               )}
             </div>
@@ -454,13 +454,13 @@ export default function ResourceManagement() {
             <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
               <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-emerald-600" />
-                Pricing Rules
+                Reglas de Precios
               </h2>
               <button
                 onClick={openCreatePricingRuleForm}
                 className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                <Plus className="w-4 h-4" /> Add Rule
+                <Plus className="w-4 h-4" /> Añadir Regla
               </button>
             </div>
 
@@ -476,13 +476,13 @@ export default function ResourceManagement() {
                     </h3>
                     <div className="mt-2 flex items-center gap-3">
                       <span className="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2 py-1 rounded">
-                        {DAY_LABELS[rule.day_of_week] ?? "Day"}
+                        {DAY_LABELS[rule.day_of_week] ?? "Día"}
                       </span>
                       <span className="font-mono text-xs bg-stone-100 px-2 py-1 rounded text-stone-600">
                         {rule.start_time.substring(0, 5)} - {rule.end_time.substring(0, 5)}
                       </span>
                       <span className="font-bold text-emerald-600">
-                        {rule.discount_percentage}% off
+                        {rule.discount_percentage}% dto.
                       </span>
                     </div>
                   </div>
@@ -504,7 +504,7 @@ export default function ResourceManagement() {
               ))}
               {pricingRules.length === 0 && (
                 <div className="p-8 text-center text-stone-500">
-                  No pricing rules found.
+                  No se encontraron reglas de precios.
                 </div>
               )}
             </div>
@@ -530,7 +530,7 @@ export default function ResourceManagement() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4">
           <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
             <h3 className="text-xl font-bold text-stone-900">
-              {editingFieldTypeId ? "Edit Field Type" : "Create Field Type"}
+              {editingFieldTypeId ? "Editar Tipo de Cancha" : "Crear Tipo de Cancha"}
             </h3>
             <div className="mt-4 space-y-4">
               <div>
@@ -553,13 +553,13 @@ export default function ResourceManagement() {
                 }}
                 className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
               >
-                Cancel
+                Cancelar
               </button>
               <button
                 onClick={handleCreateFieldType}
                 className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                {editingFieldTypeId ? "Save" : "Create"}
+                {editingFieldTypeId ? "Guardar" : "Crear"}
               </button>
             </div>
           </div>
@@ -570,7 +570,7 @@ export default function ResourceManagement() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4">
           <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
             <h3 className="text-xl font-bold text-stone-900">
-              {editingDurationPriceId ? "Edit Duration Price" : "Create Duration Price"}
+              {editingDurationPriceId ? "Editar Precio de Duración" : "Crear Precio de Duración"}
             </h3>
             <div className="mt-4 space-y-4">
               <div>
@@ -591,7 +591,7 @@ export default function ResourceManagement() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Duration (minutes)</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Duración (minutos)</label>
                 <input
                   type="number"
                   value={durationPriceForm.slot_duration_minutes}
@@ -602,7 +602,7 @@ export default function ResourceManagement() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Base price</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Precio base</label>
                 <input
                   type="number"
                   value={durationPriceForm.price_per_slot}
@@ -620,7 +620,7 @@ export default function ResourceManagement() {
                   onClick={() => handleDeleteDurationPrice(editingDurationPriceId)}
                   className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-100 rounded-lg hover:bg-red-200 transition-colors"
                 >
-                  Delete
+                  Eliminar
                 </button>
               ) : (
                 <div />
@@ -633,13 +633,13 @@ export default function ResourceManagement() {
                   }}
                   className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
                 >
-                  Cancel
+                  Cancelar
                 </button>
                 <button
                   onClick={handleCreateDurationPrice}
                   className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
                 >
-                  {editingDurationPriceId ? "Save" : "Create"}
+                  {editingDurationPriceId ? "Guardar" : "Crear"}
                 </button>
               </div>
             </div>
@@ -651,7 +651,7 @@ export default function ResourceManagement() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4">
           <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
             <h3 className="text-xl font-bold text-stone-900">
-              {editingFieldId ? "Edit Field" : "Create Field"}
+              {editingFieldId ? "Editar Cancha" : "Crear Cancha"}
             </h3>
             <div className="mt-4 space-y-4">
               <div>
@@ -691,13 +691,13 @@ export default function ResourceManagement() {
                 }}
                 className="px-4 py-2 text-sm font-semibold text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
               >
-                Cancel
+                Cancelar
               </button>
               <button
                 onClick={handleCreateField}
                 className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                {editingFieldId ? "Save" : "Create"}
+                {editingFieldId ? "Guardar" : "Crear"}
               </button>
             </div>
           </div>

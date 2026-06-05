@@ -27,23 +27,23 @@ export default function BookingSuccess() {
       </div>
 
       <h1 className="text-3xl font-bold tracking-tight text-stone-900 mb-3">
-        Payment Confirmed!
+        ¡Pago Confirmado!
       </h1>
       <p className="text-stone-500 mb-2">
-        Your deposit has been received and your reservation is now confirmed.
+        Tu seña ha sido recibida y tu reserva ahora está confirmada.
       </p>
 
       {(paymentId || externalReference) && (
         <div className="bg-stone-50 rounded-xl border border-stone-200 p-4 mb-8 inline-block text-left text-sm text-stone-600">
           {paymentId && (
             <p>
-              <span className="font-medium text-stone-700">Payment ID:</span>{" "}
+              <span className="font-medium text-stone-700">ID de Pago:</span>{" "}
               {paymentId}
             </p>
           )}
           {externalReference && (
             <p className="mt-1">
-              <span className="font-medium text-stone-700">Reference:</span>{" "}
+              <span className="font-medium text-stone-700">Referencia:</span>{" "}
               {externalReference}
             </p>
           )}
@@ -56,13 +56,13 @@ export default function BookingSuccess() {
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
         >
           <Calendar className="w-4 h-4" />
-          View My Reservations
+          Ver Mis Reservas
         </button>
         <button
           onClick={() => navigate("/")}
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-stone-300 text-stone-700 font-semibold hover:bg-stone-50 transition-colors"
         >
-          Book Another Field
+          Reservar Otra Cancha
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

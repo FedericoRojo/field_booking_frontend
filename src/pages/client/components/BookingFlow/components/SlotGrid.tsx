@@ -31,7 +31,7 @@ export function SlotGrid({ availableFields, slotsByField, onSelectSlot, selected
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
               <th className="text-left p-3 text-xs font-semibold text-stone-500 border-r border-stone-200 w-28">
-                Time
+                Hora
               </th>
               {availableFields.map((field) => (
                 <th key={field.id} className="text-left p-3 text-xs font-semibold text-stone-500 border-r border-stone-200 last:border-r-0">
@@ -104,7 +104,7 @@ export function SlotGrid({ availableFields, slotsByField, onSelectSlot, selected
                               : "border-stone-200 bg-stone-50 text-stone-400 cursor-not-allowed"
                           }`}
                         >
-                          {isSelectable ? `$${slot.price}` : isPast ? "PAST" : slot.status}
+                          {isSelectable ? `$${slot.price}` : isPast ? "PASADO" : slot.status}
                         </button>
                       </td>
                     );
@@ -116,7 +116,7 @@ export function SlotGrid({ availableFields, slotsByField, onSelectSlot, selected
         </table>
       ) : (
         <div className="text-center py-8 text-stone-500">
-          No slots available for {format(selectedDate, "EEEE, MMMM d")}.
+          No hay horarios disponibles para {format(selectedDate, "EEEE, MMMM d")}.
         </div>
       )}
     </div>

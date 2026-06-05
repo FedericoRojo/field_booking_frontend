@@ -21,11 +21,11 @@ export function PaginationControls({
         className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
       >
         <ChevronLeft className="w-4 h-4" />
-        Previous
+        Anterior
       </button>
 
       <span className="text-sm text-stone-500 font-medium tabular-nums">
-        Page {page} of {totalPages}
+        Página {page} de {totalPages}
       </span>
 
       <button
@@ -33,7 +33,7 @@ export function PaginationControls({
         disabled={page >= totalPages}
         className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
       >
-        Next
+        Siguiente
         <ChevronRight className="w-4 h-4" />
       </button>
     </div>

@@ -9,6 +9,7 @@ import {
   Activity,
   LogIn,
   PlusCircle,
+  BarChart,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -26,17 +27,18 @@ export default function Layout() {
   const isAdmin = user?.role_id === "ADMIN";
 
   const clientLinks = [
-    { name: "Book a Field", href: "/", icon: Calendar },
-    { name: "My Reservations", href: "/dashboard", icon: UserIcon },
-    { name: "Profile", href: "/profile", icon: Link2 },
+    { name: "Reservar Cancha", href: "/", icon: Calendar },
+    { name: "Mis Reservas", href: "/dashboard", icon: UserIcon },
+    { name: "Perfil", href: "/profile", icon: Link2 },
   ];
 
   const adminLinks = [
-    { name: "Schedule", href: "/admin", icon: LayoutDashboard },
-    { name: "Manual Booking", href: "/admin/manual-booking", icon: PlusCircle },
-    { name: "Resources", href: "/admin/resources", icon: Settings },
-    //{ name: "Fixed Turns", href: "/admin/fixed-turns", icon: Calendar },
-    { name: "Availability", href: "/admin/availability", icon: Activity },
+    { name: "Horarios", href: "/admin", icon: LayoutDashboard },
+    { name: "Métricas", href: "/admin/metrics", icon: BarChart },
+    { name: "Reserva Manual", href: "/admin/manual-booking", icon: PlusCircle },
+    { name: "Recursos", href: "/admin/resources", icon: Settings },
+    //{ name: "Turnos Fijos", href: "/admin/fixed-turns", icon: Calendar },
+    { name: "Disponibilidad", href: "/admin/availability", icon: Activity },
   ];
 
   const links = isAdmin ? adminLinks : clientLinks;
@@ -56,7 +58,7 @@ export default function Layout() {
             SportsBook
           </h1>
           <p className="text-xs text-stone-500 mt-1 uppercase tracking-wider font-semibold">
-            {isAdmin ? "Admin Portal" : "Client Portal"}
+            {isAdmin ? "Portal de Administrador" : "Portal de Cliente"}
           </p>
         </div>
 
@@ -98,7 +100,7 @@ export default function Layout() {
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
               >
                 <LogOut className="w-5 h-5 text-stone-400" />
-                Sign Out
+                Cerrar Sesión
               </button>
             </div>
           ) : (
@@ -107,7 +109,7 @@ export default function Layout() {
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors"
             >
               <LogIn className="w-5 h-5 text-stone-400" />
-              Sign In
+              Iniciar Sesión
             </Link>
           )}
         </div>

@@ -4,6 +4,7 @@ import { fieldService } from '../../services/fieldService';
 import { availabilityService } from '../../services/availabilityService';
 import { generateBulkAvailabilities, BulkAvailabilityFormData } from '../../utils/availabilityUtils';
 import { X } from 'lucide-react';
+import { useNotification } from '../../contexts/NotificationContext';
 
 interface Props {
   onClose: () => void;
@@ -11,13 +12,13 @@ interface Props {
 }
 
 const DAYS_OF_WEEK = [
-  { id: 1, name: 'Mon' },
-  { id: 2, name: 'Tue' },
-  { id: 3, name: 'Wed' },
-  { id: 4, name: 'Thu' },
-  { id: 5, name: 'Fri' },
-  { id: 6, name: 'Sat' },
-  { id: 0, name: 'Sun' },
+  { id: 1, name: 'Lun' },
+  { id: 2, name: 'Mar' },
+  { id: 3, name: 'Mié' },
+  { id: 4, name: 'Jue' },
+  { id: 5, name: 'Vie' },
+  { id: 6, name: 'Sáb' },
+  { id: 0, name: 'Dom' },
 ];
 
 function toLocalDateInputValue(date: Date): string {
@@ -28,6 +29,7 @@ function toLocalDateInputValue(date: Date): string {
 }
 
 export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
+  const { showNotification } = useNotification();
   const [fields, setFields] = useState<(Field & { fieldType: FieldType })[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -73,9 +75,18 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (formData.selectedDays.length === 0) return alert('Select at least one day');
-    if (formData.selectedFieldIds.length === 0) return alert('Select at least one field');
-    if (formData.startTime >= formData.endTime) return alert('Start time must be before end time');
+    if (formData.selectedDays.length === 0) {
+      showNotification('update', 'Día requerido', 'Seleccioná al menos un día de la semana.');
+      return;
+    }
+    if (formData.selectedFieldIds.length === 0) {
+      showNotification('update', 'Cancha requerida', 'Seleccioná al menos una cancha.');
+      return;
+    }
+    if (formData.startTime >= formData.endTime) {
+      showNotification('update', 'Horario inválido', 'La hora de inicio debe ser anterior a la hora de fin.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -84,7 +95,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
       onSuccess();
     } catch (error) {
       console.error(error);
-      alert('Failed to save schedule');
+      showNotification('error', 'Error al guardar', 'No se pudo guardar el horario. Intentá de nuevo.');
     } finally {
       setSubmitting(false);
     }
@@ -101,7 +112,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
   return (
     <div className="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden max-h-[calc(100vh-2rem)] flex flex-col">
       <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50">
-        <h2 className="text-xl font-bold text-stone-900">Add Bulk Schedule</h2>
+        <h2 className="text-xl font-bold text-stone-900">Añadir Horarios en Masa</h2>
         <button onClick={onClose} className="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-200 rounded-lg transition-colors">
           <X className="w-5 h-5" />
         </button>
@@ -111,7 +122,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
         {/* Time Selection */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Start Time</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Inicio</label>
             <input
               type="time"
               required
@@ -121,7 +132,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">End Time</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Hora de Fin</label>
             <input
               type="time"
               required
@@ -134,7 +145,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
 
         {/* Day Toggles */}
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Days of Week</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Días de la Semana</label>
           <div className="flex flex-wrap gap-2">
             {DAYS_OF_WEEK.map(day => {
               const isSelected = formData.selectedDays.includes(day.id);
@@ -158,7 +169,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
 
         {/* Field Selection */}
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Apply to Fields</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Aplicar a Canchas</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {fields.map(field => {
               const isSelected = formData.selectedFieldIds.includes(field.id);
@@ -188,7 +199,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
         {/* Date Range */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Valid From</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Válido Desde</label>
             <input
               type="date"
               required
@@ -198,7 +209,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1">Valid Until</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1">Válido Hasta</label>
             <input
               type="date"
               required
@@ -219,10 +230,10 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
             {submitting ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Saving...
+                Guardando...
               </>
             ) : (
-              'Generate & Save Schedule'
+              'Generar y Guardar Horario'
             )}
           </button>
         </div>

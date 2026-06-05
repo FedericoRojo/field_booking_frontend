@@ -10,27 +10,27 @@ export interface StatusConfig {
 
 export const statusConfigMap: Record<ReservationStatusEnum, StatusConfig> = {
   [ReservationStatusEnum.CONFIRMED]: {
-    label: "Confirmed",
+    label: "Confirmada",
     className: "bg-emerald-100 text-emerald-800",
     icon: <CheckCircle2 className="w-3 h-3" />,
   },
   [ReservationStatusEnum.PENDING]: {
-    label: "Pending",
+    label: "Pendiente",
     className: "bg-amber-100 text-amber-800",
     icon: <Clock className="w-3 h-3" />,
   },
   [ReservationStatusEnum.CANCELLED]: {
-    label: "Cancelled",
+    label: "Cancelada",
     className: "bg-red-100 text-red-800",
     icon: <XCircle className="w-3 h-3" />,
   },
   [ReservationStatusEnum.NO_SHOW]: {
-    label: "No Show",
+    label: "Ausente",
     className: "bg-stone-100 text-stone-800",
     icon: <AlertCircle className="w-3 h-3" />,
   },
   [ReservationStatusEnum.ATTENDED]: {
-    label: "Attended",
+    label: "Asistió",
     className: "bg-emerald-100 text-emerald-800",
     icon: <CheckCircle2 className="w-3 h-3" />,
   },

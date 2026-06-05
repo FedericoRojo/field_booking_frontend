@@ -17,7 +17,7 @@ interface PaymentDetailsProps {
 }
 
 const METHOD_LABELS: Record<number, string> = {
-  1: 'Cash',
+  1: 'Efectivo',
   2: 'Online',
 };
 
@@ -26,31 +26,31 @@ function getPaymentStatusBadge(status: PaymentStatusEnum) {
     case PaymentStatusEnum.PAID:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-          <CheckCircle2 className="w-3 h-3" /> Paid
+          <CheckCircle2 className="w-3 h-3" /> Pagado
         </span>
       );
     case PaymentStatusEnum.PENDING:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-          <Clock className="w-3 h-3" /> Pending
+          <Clock className="w-3 h-3" /> Pendiente
         </span>
       );
     case PaymentStatusEnum.FAILED:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-          <XCircle className="w-3 h-3" /> Failed
+          <XCircle className="w-3 h-3" /> Fallido
         </span>
       );
     case PaymentStatusEnum.REFUNDED:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-          <AlertCircle className="w-3 h-3" /> Refunded
+          <AlertCircle className="w-3 h-3" /> Reembolsado
         </span>
       );
     case PaymentStatusEnum.CANCELLED:
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">
-          <XCircle className="w-3 h-3" /> Cancelled
+          <XCircle className="w-3 h-3" /> Cancelado
         </span>
       );
     default:
@@ -74,7 +74,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
       const data = await paymentService.getByReservation(reservationId);
       setPayments(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load payments');
+      setError(err instanceof Error ? err.message : 'Error al cargar pagos');
     } finally {
       setLoading(false);
     }
@@ -86,7 +86,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
   }, [reservationId]);
 
   const handleMarkAsPaid = async (paymentId: number) => {
-    if (!confirm('Mark this payment as paid?')) return;
+    if (!confirm('¿Marcar este pago como pagado?')) return;
 
     setUpdatingId(paymentId);
     try {
@@ -95,7 +95,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
       await loadPayments();
       onPaymentUpdated?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update payment');
+      setError(err instanceof Error ? err.message : 'Error al actualizar pago');
     } finally {
       setUpdatingId(null);
     }
@@ -118,7 +118,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
   return (
     <div className="mt-5 pt-5 border-t border-stone-100">
       <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
-        <DollarSign className="w-3.5 h-3.5" /> Payment Details
+        <DollarSign className="w-3.5 h-3.5" /> Detalles de Pago
       </h4>
 
       {error && (
@@ -129,7 +129,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
 
       {payments.length === 0 ? (
         <div className="text-sm text-stone-500 text-center py-3">
-          No payments registered.
+          No hay pagos registrados.
         </div>
       ) : (
         <>
@@ -146,7 +146,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
                       ${Number(payment.amount).toLocaleString()}
                     </span>
                     <span className="text-xs text-stone-400">
-                      {METHOD_LABELS[payment.method_id] || `Method #${payment.method_id}`}
+                      {METHOD_LABELS[payment.method_id] || `Método #${payment.method_id}`}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -170,7 +170,7 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
                     ) : (
                       <CheckCircle2 className="w-3 h-3" />
                     )}
-                    Mark Paid
+                    Marcar Pagado
                   </button>
                 )}
               </div>
@@ -184,17 +184,17 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
                 Total: <span className="font-bold text-stone-900">${Number(finalPrice).toLocaleString()}</span>
               </span>
               <span className="text-emerald-600">
-                Paid: <span className="font-bold">${totalPaid.toLocaleString()}</span>
+                Pagado: <span className="font-bold">${totalPaid.toLocaleString()}</span>
               </span>
             </div>
             {pendingToPay > 0 && (
               <span className="text-amber-600 font-semibold">
-                Remaining: ${pendingToPay.toLocaleString()}
+                Restante: ${pendingToPay.toLocaleString()}
               </span>
             )}
             {pendingToPay <= 0 && payments.length > 0 && (
               <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Fully Paid
+                <CheckCircle2 className="w-3.5 h-3.5" /> Pagado en su totalidad
               </span>
             )}
           </div>

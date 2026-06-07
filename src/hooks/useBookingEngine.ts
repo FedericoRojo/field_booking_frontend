@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { startOfDay } from "date-fns";
 import { bookingService } from "../services/bookingService";
 import { fieldService } from "../services/fieldService";
-import { tenantConfigService } from "../services/tenantConfigService";
+import { useTenant } from "../contexts/TenantContext";
 import {
   BookingIntervalOption,
   Field,
@@ -19,17 +19,14 @@ export function useBookingEngine() {
   const [selectedDurationMinutes, setSelectedDurationMinutes] = useState<number>(60);
   const [slotsByField, setSlotsByField] = useState<Record<number, BookingIntervalOption[]>>({});
   const [loading, setLoading] = useState(false);
-  const [depositPercentage, setDepositPercentage] = useState<number>(50);
+  const { tenant } = useTenant();
+  const depositPercentage = tenant?.businessConfig?.deposit_percentage ?? 50;
 
   const loadInitialData = async () => {
     setLoading(true);
     try {
-      const [types, config] = await Promise.all([
-        bookingService.getFieldTypes(),
-        tenantConfigService.getPublicConfig()
-      ]);
+      const types = await bookingService.getFieldTypes();
       setFieldTypes(types);
-      setDepositPercentage(config.deposit_percentage);
     } catch (error) {
       console.error("Error al cargar datos iniciales", error);
     } finally {
@@ -66,15 +63,24 @@ export function useBookingEngine() {
       return;
     }
 
+    const anticipationMinutes = tenant?.businessConfig?.min_booking_anticipation_minutes ?? 0;
+    const nowMs = Date.now();
+
     const entries = await Promise.all(
       fieldsToUse.map(async (field) => {
-        const slots = await bookingService.getBookableIntervals(
+        let slots = await bookingService.getBookableIntervals(
           field.id,
           typeToUse.id,
           date,
           selectedDurationPrice.slot_duration_minutes,
           selectedDurationPrice.price_per_slot,
         );
+
+        slots = slots.filter((slot) => {
+          const slotStartMs = new Date(slot.start_datetime).getTime();
+          return slotStartMs - nowMs >= anticipationMinutes * 60000;
+        });
+
         return [field.id, slots] as const;
       }),
     );

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { parseISO } from "date-fns";
+import { parseISO, addDays } from "date-fns";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useTenant } from "../../../contexts/TenantContext";
 import { bookingService } from "../../../services/bookingService";
 import {
   BookingIntervalOption,
@@ -14,6 +15,7 @@ import { useNotification } from "../../../contexts/NotificationContext";
 
 export function useBookingFlow() {
   const { user, loading } = useAuth();
+  const { tenant } = useTenant();
   const navigate = useNavigate();
   const engine = useBookingEngine();
   const { showNotification } = useNotification();
@@ -72,6 +74,18 @@ export function useBookingFlow() {
       setStep(2);
       return;
     }
+
+    const maxDays = tenant?.businessConfig.max_booking_anticipation_days ?? 30;
+    const maxDate = addDays(new Date(), maxDays);
+    if (parseISO(selectedSlot.start_datetime) > maxDate) {
+      showNotification(
+        "error",
+        "Fecha no permitida",
+        `Solo puedes reservar con hasta ${maxDays} días de anticipación.`,
+      );
+      return;
+    }
+
     engine.setLoading(true);
     try {
       const res = await bookingService.createReservation({

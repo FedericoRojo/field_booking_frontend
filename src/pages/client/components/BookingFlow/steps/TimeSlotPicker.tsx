@@ -42,16 +42,18 @@ export function TimeSlotPicker({
         </button>
       </div>
 
-      <DurationSelect
-        durationPrices={durationPrices}
-        selectedDurationMinutes={selectedDurationMinutes}
-        onChangeDuration={onChangeDuration}
-      />
+      <div className="flex flex-col items-center w-full">
+        <DurationSelect
+          durationPrices={durationPrices}
+          selectedDurationMinutes={selectedDurationMinutes}
+          onChangeDuration={onChangeDuration}
+        />
 
-      <DateNavigator
-        selectedDate={selectedDate}
-        onChangeDate={onChangeDate}
-      />
+        <DateNavigator
+          selectedDate={selectedDate}
+          onChangeDate={onChangeDate}
+        />
+      </div>
 
       <SlotGrid
         availableFields={availableFields}

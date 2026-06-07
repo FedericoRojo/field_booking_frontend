@@ -16,7 +16,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Rehydrate session from HTTP-Only cookie via /auth/me
     authService.fetchMe()
       .then((userData) => setUser(userData))
       .catch(() => setUser(null))
@@ -31,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authService.logout();
     } catch {
-      // Ignore logout errors — clear local state regardless
+
     }
     setUser(null);
   };

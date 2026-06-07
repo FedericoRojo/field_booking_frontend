@@ -20,7 +20,10 @@ export function useBookingEngine() {
   const [slotsByField, setSlotsByField] = useState<Record<number, BookingIntervalOption[]>>({});
   const [loading, setLoading] = useState(false);
   const { tenant } = useTenant();
-  const depositPercentage = tenant?.businessConfig?.deposit_percentage ?? 50;
+  const depositPercentage = tenant?.businessConfig?.deposit_percentage;
+  if (depositPercentage === undefined || depositPercentage === null) {
+    throw new Error("Deposit Percentage no definido");
+  }
 
   const loadInitialData = async () => {
     setLoading(true);

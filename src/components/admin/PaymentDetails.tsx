@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 interface PaymentDetailsProps {
   reservationId: number;
@@ -65,6 +66,7 @@ function getPaymentStatusBadge(status: PaymentStatusEnum) {
 export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpdated }: PaymentDetailsProps) {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
+  const confirm = useConfirm();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,7 +88,8 @@ export default function PaymentDetails({ reservationId, finalPrice, onPaymentUpd
   }, [reservationId]);
 
   const handleMarkAsPaid = async (paymentId: number) => {
-    if (!confirm('¿Marcar este pago como pagado?')) return;
+    const isConfirmed = await confirm('¿Marcar este pago como pagado?', 'Confirmar Pago', 'info');
+    if (!isConfirmed) return;
 
     setUpdatingId(paymentId);
     try {

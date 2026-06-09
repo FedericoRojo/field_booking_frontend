@@ -14,9 +14,11 @@ import {
 import BulkAvailabilityForm from "../../components/admin/BulkAvailabilityForm";
 import { availabilityService } from "../../services/availabilityService";
 import { useNotification } from "../../contexts/NotificationContext";
+import { useConfirm } from "../../contexts/ConfirmContext";
 
 export default function AvailabilityPricing() {
   const { showNotification } = useNotification();
+  const confirm = useConfirm();
   const [availabilities, setAvailabilities] = useState<
     (Availability & { field: Field })[]
   >([]);
@@ -113,9 +115,8 @@ export default function AvailabilityPricing() {
   };
 
   const handleDeleteAvailability = async (availabilityId: number) => {
-    if (!confirm("¿Eliminar esta disponibilidad? Solo está permitido si no hay reservas en este horario.")) {
-      return;
-    }
+    const isConfirmed = await confirm("¿Eliminar esta disponibilidad? Solo está permitido si no hay reservas en este horario.", "Eliminar", "danger");
+    if (!isConfirmed) return;
 
     setDeletingAvailabilityId(availabilityId);
     try {

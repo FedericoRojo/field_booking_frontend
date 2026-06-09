@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { AuthProvider } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { TenantProvider } from './contexts/TenantContext';
+import { ConfirmProvider } from './contexts/ConfirmContext';
 import Notification from './components/Notification';
 import Layout from "./components/Layout";
 import BookingFlow from "./pages/client/BookingFlow";
@@ -27,9 +28,10 @@ import ResetPassword from './pages/auth/ResetPassword';
 
 export default function App() {
   return (
-    <NotificationProvider>
-      <TenantProvider>
-        <AuthProvider>
+    <ConfirmProvider>
+      <NotificationProvider>
+        <TenantProvider>
+          <AuthProvider>
           <Router>
             <Routes>
               <Route path="/login" element={<Login />} />
@@ -56,8 +58,9 @@ export default function App() {
 
             <Notification />
           </Router>
-        </AuthProvider>
-      </TenantProvider>
-    </NotificationProvider>
+          </AuthProvider>
+        </TenantProvider>
+      </NotificationProvider>
+    </ConfirmProvider>
   );
 }

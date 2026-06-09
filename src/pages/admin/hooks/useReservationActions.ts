@@ -1,15 +1,18 @@
 import { ReservationStatusEnum } from "../../../models";
 import { reservationService } from "../../../services/reservationService";
 import { useNotification } from "../../../contexts/NotificationContext";
+import { useConfirm } from "../../../contexts/ConfirmContext";
 
 export const useReservationActions = (reload: () => Promise<void>) => {
   const { showNotification } = useNotification();
+  const confirm = useConfirm();
 
   const handleStatusChange = async (
     id: number,
     status: ReservationStatusEnum,
   ) => {
-    if (confirm(`Are you sure you want to change status to ${status}?`)) {
+    const isConfirmed = await confirm(`Are you sure you want to change status to ${status}?`, "Cambiar Estado", "warning");
+    if (isConfirmed) {
       try {
         await reservationService.updateReservationStatus(id, status);
         await reload();

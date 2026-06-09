@@ -1,6 +1,7 @@
 import { useAuth } from "../../../contexts/AuthContext";
 import { reservationService } from "../../../services/reservationService";
 import { useNotification } from "../../../contexts/NotificationContext";
+import { useConfirm } from "../../../contexts/ConfirmContext";
 
 interface UseReservationActionsProps {
   page: number;
@@ -15,10 +16,12 @@ export function useReservationActions({
 }: UseReservationActionsProps) {
   const { user } = useAuth();
   const { showNotification } = useNotification();
+  const confirm = useConfirm();
 
   const handleCancel = async (id: number) => {
     if (!user) return;
-    if (window.confirm("Are you sure you want to cancel this reservation?")) {
+    const isConfirmed = await confirm("Are you sure you want to cancel this reservation?", "Cancelar Reserva", "danger");
+    if (isConfirmed) {
       try {
         await reservationService.cancelMyReservation(id);
         await loadReservations(page);

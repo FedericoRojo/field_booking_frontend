@@ -4,6 +4,7 @@ import { fieldService } from '../../services/fieldService';
 import { pricingRuleService } from '../../services/pricingRuleService';
 import { X } from 'lucide-react';
 import { useNotification } from '../../contexts/NotificationContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 interface Props {
   onClose: () => void;
@@ -24,6 +25,7 @@ const DAYS_OF_WEEK = [
 
 export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDelete }: Props) {
   const { showNotification } = useNotification();
+  const confirm = useConfirm();
   const [fieldTypes, setFieldTypes] = useState<FieldType[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -128,7 +130,8 @@ export default function PricingRuleForm({ onClose, onSuccess, initialRule, onDel
 
   const handleDelete = async () => {
     if (!initialRule || !onDelete) return;
-    if (!window.confirm('¿Eliminar esta regla de precio?')) return;
+    const isConfirmed = await confirm('¿Eliminar esta regla de precio?', 'Eliminar', 'danger');
+    if (!isConfirmed) return;
 
     setSubmitting(true);
     try {

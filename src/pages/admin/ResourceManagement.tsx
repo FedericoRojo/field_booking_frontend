@@ -4,6 +4,7 @@ import { Settings, Plus, Edit2, Trash2, DollarSign } from "lucide-react";
 import { fieldService } from "../../services/fieldService";
 import { pricingRuleService } from "../../services/pricingRuleService";
 import PricingRuleForm from "../../components/admin/PricingRuleForm";
+import { useConfirm } from "../../contexts/ConfirmContext";
 
 const DAY_LABELS: Record<number, string> = {
   1: "Lun",
@@ -46,6 +47,8 @@ export default function ResourceManagement() {
     name: "",
     field_type_id: "",
   });
+
+  const confirm = useConfirm();
 
   const loadData = async () => {
     try {
@@ -217,7 +220,8 @@ export default function ResourceManagement() {
   };
 
   const handleDeleteFieldType = async (id: number) => {
-    if (!window.confirm("¿Eliminar este tipo de cancha?")) return;
+    const isConfirmed = await confirm("¿Eliminar este tipo de cancha?", "Eliminar", "danger");
+    if (!isConfirmed) return;
 
     try {
       setError("");
@@ -229,7 +233,8 @@ export default function ResourceManagement() {
   };
 
   const handleDeleteField = async (id: number) => {
-    if (!window.confirm("¿Eliminar esta cancha?")) return;
+    const isConfirmed = await confirm("¿Eliminar esta cancha?", "Eliminar", "danger");
+    if (!isConfirmed) return;
 
     try {
       setError("");
@@ -241,7 +246,8 @@ export default function ResourceManagement() {
   };
 
   const handleDeleteDurationPrice = async (id: number) => {
-    if (!window.confirm('¿Eliminar este precio de duración?')) return;
+    const isConfirmed = await confirm('¿Eliminar este precio de duración?', 'Eliminar', 'danger');
+    if (!isConfirmed) return;
 
     try {
       setError('');
@@ -270,7 +276,8 @@ export default function ResourceManagement() {
   };
 
   const handleDeletePricingRule = async (id: number) => {
-    if (!window.confirm('¿Eliminar esta regla de precio?')) return;
+    const isConfirmed = await confirm('¿Eliminar esta regla de precio?', 'Eliminar', 'danger');
+    if (!isConfirmed) return;
 
     try {
       setError('');

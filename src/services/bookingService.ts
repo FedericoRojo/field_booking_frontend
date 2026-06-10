@@ -17,7 +17,7 @@ type BookedInterval = {
   end_datetime: string;
 };
 
-function mergeContiguousWindows(
+export function mergeContiguousWindows(
   windows: Array<{ start: Date; end: Date }>,
 ): Array<{ start: Date; end: Date }> {
   if (windows.length < 2) {
@@ -49,7 +49,7 @@ function mergeContiguousWindows(
   return merged;
 }
 
-function subtractBlockedWindows(
+export function subtractBlockedWindows(
   availableWindows: Array<{ start: Date; end: Date }>,
   blockedWindows: Array<{ start: Date; end: Date }>,
 ): Array<{ start: Date; end: Date }> {
@@ -110,7 +110,7 @@ function subtractBlockedWindows(
   return freeWindows;
 }
 
-function intervalsOverlap(
+export function intervalsOverlap(
   left: { start: Date; end: Date },
   right: { start: Date; end: Date },
 ): boolean {

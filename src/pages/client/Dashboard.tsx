@@ -7,6 +7,7 @@ import { EmptyState } from "./components/Dashboard/EmptyState";
 import { LoadingSpinner } from "./components/Dashboard/LoadingSpinner";
 import { ReservationCard } from "./components/Dashboard/ReservationCard";
 import { PaginationControls } from "./components/Dashboard/PaginationControls";
+import { ReservationFilter } from "./components/Dashboard/ReservationFilter";
 
 export default function ClientDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -19,6 +20,8 @@ export default function ClientDashboard() {
     page,
     totalPages,
     loadReservations,
+    statusFilter,
+    setStatusFilter,
   } = useReservations();
 
   const { handleCancel, handleRetryPayment } = useReservationActions({
@@ -43,6 +46,12 @@ export default function ClientDashboard() {
           Revisa y administra tus reservas próximas y pasadas.
         </p>
       </div>
+
+      <ReservationFilter
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        loadReservations={loadReservations}
+      />
 
       {loading ? (
         <LoadingSpinner />

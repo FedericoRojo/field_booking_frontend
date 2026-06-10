@@ -4,6 +4,7 @@ import {
   reservationService,
   type ClientReservationResponse,
 } from "../../../services/reservationService";
+import { ReservationStatusEnum } from "../../../models";
 import { PAGE_SIZE } from "../utils/constants";
 
 export function useReservations() {
@@ -12,13 +13,14 @@ export function useReservations() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<ReservationStatusEnum | null>(null);
 
   const loadReservations = useCallback(
-    async (targetPage: number) => {
+    async (targetPage: number, targetStatus: ReservationStatusEnum | null = statusFilter) => {
       if (!user) return;
       setLoading(true);
       try {
-        const result = await reservationService.getMyReservations(targetPage, PAGE_SIZE);
+        const result = await reservationService.getMyReservations(targetPage, PAGE_SIZE, targetStatus ?? undefined);
         setReservations(result.data);
         setPage(result.page);
         setTotalPages(Math.max(1, Math.ceil(result.total / result.limit)));
@@ -28,7 +30,7 @@ export function useReservations() {
         setLoading(false);
       }
     },
-    [user]
+    [user, statusFilter]
   );
 
   useEffect(() => {
@@ -44,5 +46,7 @@ export function useReservations() {
     page,
     totalPages,
     loadReservations,
+    statusFilter,
+    setStatusFilter,
   };
 }

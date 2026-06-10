@@ -30,8 +30,12 @@ export type PaginatedReservationsResponse = {
 };
 
 export const reservationService = {
-  async getMyReservations(page = 1, limit = 5): Promise<PaginatedReservationsResponse> {
-    const query = new URLSearchParams({ page: String(page), limit: String(limit) }).toString();
+  async getMyReservations(page = 1, limit = 5, status?: ReservationStatusEnum): Promise<PaginatedReservationsResponse> {
+    const queryParams: Record<string, string> = { page: String(page), limit: String(limit) };
+    if (status) {
+      queryParams.status = status;
+    }
+    const query = new URLSearchParams(queryParams).toString();
 
     const [paginatedResult, fields] = await Promise.all([
       authorizedFetch(`/reservation?${query}`, { method: 'GET' }) as Promise<{

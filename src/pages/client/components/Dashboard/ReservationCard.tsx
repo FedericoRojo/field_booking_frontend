@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Calendar, Clock, MapPin, Check } from "lucide-react";
 import { ClientReservationResponse } from "../../../../services/reservationService";
 import { StatusBadge } from "./StatusBadge";
 import { ReservationActions } from "./ReservationActions";
@@ -60,20 +60,20 @@ export function ReservationCard({
               <span className="font-semibold text-stone-800">{formatTurnPrice(res.final_price)}</span>
             </div>
 
-            <div className="flex justify-between">
+            <div className="flex justify-between items-center">
               <span className="text-stone-500">Seña</span>
-              <span className={ps.deposit_paid ? "text-emerald-600 font-medium" : "text-amber-600"}>
+              <span className={`flex items-center gap-1 ${ps.deposit_paid ? "text-emerald-600 font-medium" : "text-amber-600"}`}>
                 {formatTurnPrice(ps.deposit_amount)}{" "}
-                <span className="text-xs font-normal">({ps.deposit_paid ? "pagada ✓" : "pendiente"})</span>
+                {ps.deposit_paid ? <Check className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
               </span>
             </div>
 
             {ps.remaining_amount > 0 && (
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-stone-500">Resto</span>
-                <span className={ps.remaining_paid ? "text-emerald-600 font-medium" : "text-amber-600"}>
+                <span className={`flex items-center gap-1 ${ps.remaining_paid ? "text-emerald-600 font-medium" : "text-amber-600"}`}>
                   {formatTurnPrice(ps.remaining_amount)}{" "}
-                  <span className="text-xs font-normal">({ps.remaining_paid ? "pagado ✓" : "pendiente"})</span>
+                  {ps.remaining_paid ? <Check className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                 </span>
               </div>
             )}

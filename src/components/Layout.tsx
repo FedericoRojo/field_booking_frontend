@@ -103,7 +103,13 @@ export default function Layout() {
           </p>
         </div>
         <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          onClick={() => {
+            const willOpen = !isMobileMenuOpen;
+            setIsMobileMenuOpen(willOpen);
+            if (willOpen) {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
           className="p-2 text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

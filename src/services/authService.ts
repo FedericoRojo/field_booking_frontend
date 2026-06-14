@@ -100,5 +100,17 @@ export const authService = {
     }
 
     return payload as { message: string };
-  }
+  },
+
+  async updateProfile(data: { name: string; phone: string }): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    const { result } = await parseAuthResponse(response);
+    return result;
+  },
 };

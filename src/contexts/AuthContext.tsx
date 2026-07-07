@@ -8,6 +8,7 @@ interface AuthContextType {
   login: (user: User) => void;
   logout: () => void;
   updateUser: (data: { name: string; phone: string }) => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,8 +42,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
   };
 
+  // Forces a re-fetch of /auth/me — used after Google OAuth redirect
+  const refreshUser = async () => {
+    try {
+      const userData = await authService.fetchMe();
+      setUser(userData);
+    } catch {
+      setUser(null);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

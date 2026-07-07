@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { Activity } from 'lucide-react';
+import GoogleButton from '../../components/GoogleButton';
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -13,7 +14,7 @@ export default function Register() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -25,7 +26,7 @@ export default function Register() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    
+
     try {
       const user = await authService.register(formData);
       login(user);
@@ -116,6 +117,18 @@ export default function Register() {
             {loading ? 'Creando cuenta...' : 'Registrarse'}
           </button>
         </form>
+
+        {/* Divider */}
+        <div className="relative my-2">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-stone-200" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="bg-white px-3 text-stone-500">o registrate con</span>
+          </div>
+        </div>
+
+        <GoogleButton text="Registrarse con Google" />
 
         <p className="mt-8 text-center text-sm text-stone-600">
           ¿Ya tienes una cuenta?{' '}

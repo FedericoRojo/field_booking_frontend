@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { Activity } from 'lucide-react';
+import GoogleButton from '../../components/GoogleButton';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -90,6 +91,19 @@ export default function Login() {
             </Link>
           </div>
         </form>
+
+        {/* Divider */}
+        <div className="relative my-2">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-stone-200" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="bg-white px-3 text-stone-500">o continuá con</span>
+          </div>
+        </div>
+
+        {/* Google OAuth button */}
+        <GoogleButton text="Iniciar sesión con Google" />
 
         <p className="mt-8 text-center text-sm text-stone-600">
           ¿No tienes una cuenta?{' '}

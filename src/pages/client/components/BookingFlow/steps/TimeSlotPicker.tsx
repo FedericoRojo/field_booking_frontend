@@ -2,6 +2,7 @@ import { FieldType, Field, BookingIntervalOption, FieldTypeDurationPrice } from 
 import { DurationSelect } from "../components/DurationSelect";
 import { DateNavigator } from "../components/DateNavigator";
 import { SlotGrid } from "../components/SlotGrid";
+import { ArrowLeft } from 'lucide-react'
 
 interface TimeSlotPickerProps {
   selectedType: FieldType;
@@ -30,19 +31,20 @@ export function TimeSlotPicker({
 }: TimeSlotPickerProps) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <button
+          onClick={onChangeSport}
+          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-emerald-700 bg-emerald-50 rounded-md hover:bg-emerald-100 transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Cambiar Deporte
+        </button>
         <h3 className="text-lg font-semibold">
           Horarios Disponibles para {selectedType.name}
         </h3>
-        <button
-          onClick={onChangeSport}
-          className="text-sm text-emerald-600 font-medium hover:underline"
-        >
-          Cambiar Deporte
-        </button>
       </div>
 
       <div className="flex flex-col items-center w-full">
+
         <DurationSelect
           durationPrices={durationPrices}
           selectedDurationMinutes={selectedDurationMinutes}

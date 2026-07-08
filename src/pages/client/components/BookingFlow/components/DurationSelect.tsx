@@ -7,7 +7,8 @@ interface DurationSelectProps {
 }
 
 export function DurationSelect({ durationPrices, selectedDurationMinutes, onChangeDuration }: DurationSelectProps) {
-  return (
+  if (durationPrices.length <= 1) return <></>
+  else return (
     <div className="mb-3">
       <select
         value={selectedDurationMinutes}

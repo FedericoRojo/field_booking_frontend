@@ -44,13 +44,23 @@ export function useReservationActions({
       if (preferenceUrl) {
         window.location.href = preferenceUrl;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      showNotification(
-        "error",
-        "Error al reintentar pago",
-        "No se pudo procesar el pago. Intentá de nuevo más tarde.",
-      );
+      const msg = error?.message || "";
+      if (msg.toLowerCase().includes("cancelada") || msg.toLowerCase().includes("ya no está disponible")) {
+        showNotification(
+          "error",
+          "Reserva cancelada",
+          msg || "La reserva fue cancelada por inactividad. Por favor, creá una nueva.",
+        );
+        await loadReservations(page);
+      } else {
+        showNotification(
+          "error",
+          "Error al reintentar pago",
+          "No se pudo procesar el pago. Intentá de nuevo más tarde.",
+        );
+      }
       setLoading(false);
     }
   };

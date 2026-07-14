@@ -18,7 +18,7 @@ export default function BookingFailure() {
         Pago Fallido
       </h1>
       <p className="text-stone-500 mb-2">
-        Tu pago no pudo ser procesado. Tu reserva aún está pendiente.
+        Tu pago no pudo ser procesado y la reserva ha sido cancelada.
       </p>
       <p className="text-stone-500 mb-6">
         Puedes intentarlo de nuevo creando una nueva reserva, o contactar a soporte si el

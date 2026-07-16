@@ -11,6 +11,7 @@ import {
   LogIn,
   PlusCircle,
   BarChart,
+  Wallet,
   Menu,
   X
 } from "lucide-react";
@@ -49,6 +50,7 @@ export default function Layout() {
     { name: "Reserva Manual", href: "/admin/manual-booking", icon: PlusCircle },
     { name: "Recursos", href: "/admin/resources", icon: Settings },
     { name: "Disponibilidad", href: "/admin/availability", icon: Activity },
+    { name: "Pagos", href: "/admin/payments", icon: Wallet },
   ];
 
   const links = isAdmin ? adminLinks : clientLinks;

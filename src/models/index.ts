@@ -160,3 +160,12 @@ export interface PaymentSummary {
 export interface ReservationWithPaymentSummary extends Reservation {
   payment_summary: PaymentSummary;
 }
+
+// Estado de la conexión de MercadoPago del tenant (OAuth) — nunca incluye tokens
+export interface MpConnectionStatus {
+  connected: boolean;
+  is_active: boolean;
+  mp_user_id: string | null;
+  live_mode: boolean | null;
+  expires_at: string | null;
+}

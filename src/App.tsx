@@ -21,6 +21,7 @@ import MetricsDashboard from "./pages/admin/Metrics";
 import ResourceManagement from "./pages/admin/ResourceManagement";
 import AvailabilityPricing from "./pages/admin/Availability";
 import ManualReservations from "./pages/admin/ManualReservations";
+import PaymentSettings from "./pages/admin/PaymentSettings";
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -54,6 +55,7 @@ export default function App() {
                 <Route path="admin/manual-booking" element={<ManualReservations />} />
                 <Route path="admin/resources" element={<ResourceManagement />} />
                 <Route path="admin/availability" element={<AvailabilityPricing />} />
+                <Route path="admin/payments" element={<PaymentSettings />} />
 
               </Route>
             </Routes>

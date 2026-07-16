@@ -11,6 +11,7 @@ import {
   startOfWeek,
   subWeeks,
 } from "date-fns";
+import { es } from "date-fns/locale";
 import BulkAvailabilityForm from "../../components/admin/BulkAvailabilityForm";
 import { availabilityService } from "../../services/availabilityService";
 import { useNotification } from "../../contexts/NotificationContext";
@@ -107,7 +108,7 @@ export default function AvailabilityPricing() {
       await loadData();
     } catch (error) {
       console.error(error);
-      const message = error instanceof Error ? error.message : "Failed to update availability";
+      const message = error instanceof Error ? error.message : "Error al actualizar la disponibilidad";
       showNotification("error", "Error al guardar", message);
     } finally {
       setSavingAvailability(false);
@@ -124,7 +125,7 @@ export default function AvailabilityPricing() {
       await loadData();
     } catch (error) {
       console.error(error);
-      const message = error instanceof Error ? error.message : "Failed to delete availability";
+      const message = error instanceof Error ? error.message : "Error al eliminar la disponibilidad";
       showNotification("error", "Error al eliminar", message);
     } finally {
       setDeletingAvailabilityId(null);
@@ -189,7 +190,7 @@ export default function AvailabilityPricing() {
               </div>
 
               <div className="text-sm text-stone-500">
-                El día está fijado a {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy")}.
+                El día está fijado a {format(parseISO(editingAvailability.start_datetime), "EEEE, MMMM d, yyyy", { locale: es })}.
               </div>
 
               <div className="pt-4 border-t border-stone-200 flex justify-end gap-3">
@@ -242,7 +243,7 @@ export default function AvailabilityPricing() {
                 Semana Anterior
               </button>
               <div className="text-sm font-semibold text-stone-700">
-                {format(weekDays[0], "MMM d, yyyy")} - {format(weekDays[6], "MMM d, yyyy")}
+                {format(weekDays[0], "MMM d, yyyy", { locale: es })} - {format(weekDays[6], "MMM d, yyyy", { locale: es })}
               </div>
               <button
                 onClick={() => setWeekStart((prev) => addWeeks(prev, 1))}
@@ -277,9 +278,9 @@ export default function AvailabilityPricing() {
                       <tr key={day.toISOString()}>
                         <td className="align-top p-3 border-b border-r border-stone-200 bg-stone-50/40">
                           <div className="font-semibold text-stone-900 text-sm">
-                            {format(day, "EEE")}
+                            {format(day, "EEE", { locale: es })}
                           </div>
-                          <div className="text-xs text-stone-500">{format(day, "MMM d")}</div>
+                          <div className="text-xs text-stone-500">{format(day, "MMM d", { locale: es })}</div>
                         </td>
 
                         {fields.map((field) => {

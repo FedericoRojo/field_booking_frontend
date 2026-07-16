@@ -18,7 +18,7 @@ export default function ForgotPassword() {
       await authService.forgotPassword(email);
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to request password reset');
+      setError(err.message || 'Error al solicitar el restablecimiento de contraseña');
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,5 @@
 import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
 import { Calendar, Clock, MapPin, Check } from "lucide-react";
 import { ClientReservationResponse } from "../../../../services/reservationService";
 import { StatusBadge } from "./StatusBadge";
@@ -42,7 +43,7 @@ export function ReservationCard({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-stone-600">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-stone-400" />
-            {format(start, "EEEE, MMMM d, yyyy")}
+            {format(start, "EEEE, MMMM d, yyyy", { locale: es })}
           </div>
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-stone-400" />

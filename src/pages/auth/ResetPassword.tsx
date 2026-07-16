@@ -63,7 +63,7 @@ export default function ResetPassword() {
         navigate('/login');
       }, 3000);
     } catch (err: any) {
-      setError(err.message || 'Failed to reset password');
+      setError(err.message || 'Error al restablecer la contraseña');
     } finally {
       setLoading(false);
     }

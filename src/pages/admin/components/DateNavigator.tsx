@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 
 interface DateNavigatorProps {
@@ -18,7 +19,7 @@ export const DateNavigator = ({ date, onPrev, onNext }: DateNavigatorProps) => {
       </button>
       <div className="flex items-center gap-2 px-4 font-semibold text-stone-900">
         <CalendarIcon className="w-5 h-5 text-emerald-600" />
-        {format(date, "MMM d, yyyy")}
+        {format(date, "MMM d, yyyy", { locale: es })}
       </div>
       <button
         onClick={onNext}

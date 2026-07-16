@@ -541,7 +541,7 @@ export default function ResourceManagement() {
             </h3>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Nombre</label>
                 <input
                   value={fieldTypeForm.name}
                   onChange={(e) =>
@@ -581,7 +581,7 @@ export default function ResourceManagement() {
             </h3>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Field type</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Tipo de Cancha</label>
                 <select
                   value={durationPriceForm.field_type_id}
                   onChange={(e) =>
@@ -589,7 +589,7 @@ export default function ResourceManagement() {
                   }
                   className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
                 >
-                  <option value="">Select type</option>
+                  <option value="">Seleccionar tipo</option>
                   {fieldTypes.map((type) => (
                     <option key={type.id} value={type.id}>
                       {type.name}
@@ -662,7 +662,7 @@ export default function ResourceManagement() {
             </h3>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Nombre</label>
                 <input
                   value={fieldForm.name}
                   onChange={(e) =>
@@ -672,7 +672,7 @@ export default function ResourceManagement() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Field type</label>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Tipo de Cancha</label>
                 <select
                   value={fieldForm.field_type_id}
                   onChange={(e) =>
@@ -680,7 +680,7 @@ export default function ResourceManagement() {
                   }
                   className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
                 >
-                  <option value="">Select type</option>
+                  <option value="">Seleccionar tipo</option>
                   {fieldTypes.map((type) => (
                     <option key={type.id} value={type.id}>
                       {type.name}

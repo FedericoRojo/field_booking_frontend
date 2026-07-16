@@ -100,7 +100,7 @@ export const GuestDataModal = ({ slot, onClose, onSuccess }: GuestDataModalProps
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="w-full border border-stone-300 p-2.5 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-              placeholder="e.g. 555-1234"
+              placeholder="ej. 555-1234"
               disabled={isSubmitting}
             />
           </div>

@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
 import { Field, BookingIntervalOption, TimeSlotStatusEnum } from "../../../../../models";
+
+const slotStatusLabels: Record<TimeSlotStatusEnum, string> = {
+  [TimeSlotStatusEnum.OPEN]: "Disponible",
+  [TimeSlotStatusEnum.BOOKED]: "Reservado",
+  [TimeSlotStatusEnum.BLOCKED]: "No disponible",
+};
 
 interface SlotGridProps {
   availableFields: Field[];
@@ -98,7 +105,7 @@ export function SlotGrid({ availableFields, slotsByField, onSelectSlot, selected
                           : "bg-stone-200 text-stone-400 cursor-not-allowed"
                       }`}
                     >
-                      {isSelectable ? `$${slot.price}` : isPast ? "PASADO" : slot.status}
+                      {isSelectable ? `$${slot.price}` : isPast ? "PASADO" : slotStatusLabels[slot.status]}
                     </button>
                   </div>
                 );
@@ -107,7 +114,7 @@ export function SlotGrid({ availableFields, slotsByField, onSelectSlot, selected
           </>
         ) : (
           <div className="text-center py-8 text-stone-500">
-            No hay horarios disponibles para {format(selectedDate, "EEEE, MMMM d")}.
+            No hay horarios disponibles para {format(selectedDate, "EEEE, MMMM d", { locale: es })}.
           </div>
         )}
       </div>

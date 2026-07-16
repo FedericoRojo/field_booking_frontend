@@ -24,7 +24,7 @@ export default function Login() {
       login(user);
       navigate(user.role_id === 'ADMIN' ? '/admin' : '/');
     } catch (err: any) {
-      setError(err.message || 'Failed to login');
+      setError(err.message || 'Error al iniciar sesión');
     } finally {
       setLoading(false);
     }

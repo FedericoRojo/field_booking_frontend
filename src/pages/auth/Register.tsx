@@ -32,7 +32,7 @@ export default function Register() {
       login(user);
       navigate('/');
     } catch (err: any) {
-      setError(err.message || 'Failed to register');
+      setError(err.message || 'Error al registrarse');
     } finally {
       setLoading(false);
     }
@@ -68,7 +68,7 @@ export default function Register() {
                 value={formData.name}
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                placeholder="John Doe"
+                placeholder="Juan Pérez"
               />
             </div>
             <div>

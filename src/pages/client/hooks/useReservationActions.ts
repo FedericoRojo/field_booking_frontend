@@ -20,7 +20,7 @@ export function useReservationActions({
 
   const handleCancel = async (id: number) => {
     if (!user) return;
-    const isConfirmed = await confirm("Are you sure you want to cancel this reservation?", "Cancelar Reserva", "danger");
+    const isConfirmed = await confirm("¿Estás seguro que querés cancelar esta reserva?", "Cancelar Reserva", "danger");
     if (isConfirmed) {
       try {
         await reservationService.cancelMyReservation(id);

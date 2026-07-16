@@ -1,5 +1,6 @@
 import { MapPin, Calendar as CalendarIcon } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
 import { FieldType, BookingIntervalOption } from "../../../../../models";
 import { PriceBreakdown } from "../components/PriceBreakdown";
 import { RedirectOverlay } from "../components/RedirectOverlay";
@@ -52,7 +53,7 @@ export function BookingSummary({
             <div>
               <p className="text-sm text-stone-500 font-medium">Fecha y Hora</p>
               <p className="text-base font-semibold text-stone-900">
-                {format(parseISO(selectedSlot.start_datetime), "EEEE, MMMM d, yyyy")}
+                {format(parseISO(selectedSlot.start_datetime), "EEEE, MMMM d, yyyy", { locale: es })}
               </p>
               <p className="text-stone-600">
                 {format(parseISO(selectedSlot.start_datetime), "HH:mm")} -{" "}

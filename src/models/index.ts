@@ -169,3 +169,27 @@ export interface MpConnectionStatus {
   live_mode: boolean | null;
   expires_at: string | null;
 }
+
+// Datos públicos del complejo (perfil). Servido por GET /tenant/profile.
+export interface TenantProfile {
+  name: string;
+  logo_url: string | null;
+  address: string | null;
+  phone: string | null;
+  timezone: string;
+}
+
+// Reglas de negocio que gobiernan las reservas.
+export interface TenantBusinessConfig {
+  min_booking_anticipation_minutes: number;
+  max_booking_anticipation_days: number;
+  min_cancellation_hours: number;
+  deposit_percentage: number;
+}
+
+// Respuesta completa de GET /tenant/profile.
+export interface TenantData {
+  profile: TenantProfile;
+  businessConfig: TenantBusinessConfig;
+  is_active: boolean;
+}

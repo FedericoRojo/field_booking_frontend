@@ -12,6 +12,7 @@ import {
   PlusCircle,
   BarChart,
   Wallet,
+  Cog,
   Menu,
   X
 } from "lucide-react";
@@ -51,6 +52,7 @@ export default function Layout() {
     { name: "Recursos", href: "/admin/resources", icon: Settings },
     { name: "Disponibilidad", href: "/admin/availability", icon: Activity },
     { name: "Pagos", href: "/admin/payments", icon: Wallet },
+    { name: "Configuración", href: "/admin/settings", icon: Cog },
   ];
 
   const links = isAdmin ? adminLinks : clientLinks;

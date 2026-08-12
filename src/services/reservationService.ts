@@ -145,11 +145,11 @@ export const reservationService = {
     return this.cancelReservation(reservationId);
   },
 
-  async retryPayment(reservationId: number): Promise<{ preferenceUrl: string }> {
+  async retryPayment(reservationId: number): Promise<{ checkoutUrl: string }> {
     const data = await authorizedFetch(`/reservation/${reservationId}/retry-payment`, {
       method: 'POST',
     });
-    return data as { preferenceUrl: string };
+    return data as { checkoutUrl: string };
   },
 
   async createAdminReservation(data: {

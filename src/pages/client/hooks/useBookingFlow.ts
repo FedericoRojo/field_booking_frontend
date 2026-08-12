@@ -94,10 +94,10 @@ export function useBookingFlow() {
         end_datetime: selectedSlot.end_datetime,
       });
 
-      if (res.preferenceUrl) {
+      if (res.checkoutUrl) {
         setRedirecting(true);
         setTimeout(() => {
-          window.location.href = res.preferenceUrl!;
+          window.location.href = res.checkoutUrl!;
         }, 1500);
       } else {
         setReservation(res);

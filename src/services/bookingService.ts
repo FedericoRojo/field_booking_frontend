@@ -236,7 +236,7 @@ export const bookingService = {
     field_id: number;
     start_datetime: string;
     end_datetime: string;
-  }): Promise<Reservation & { preferenceUrl?: string }> {
+  }): Promise<Reservation & { checkoutUrl?: string }> {
     const created = await authorizedFetch('/reservation', {
       method: 'POST',
       body: JSON.stringify({
@@ -246,6 +246,6 @@ export const bookingService = {
       }),
     });
 
-    return created as Reservation & { preferenceUrl?: string };
+    return created as Reservation & { checkoutUrl?: string };
   },
 };

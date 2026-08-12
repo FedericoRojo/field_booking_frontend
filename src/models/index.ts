@@ -145,8 +145,9 @@ export interface Payment {
   external_reference?: string;
   type: PaymentTypeEnum;
   processing_started_at?: string | null;
-  mp_preference_id?: string | null;
-  mp_init_point?: string | null;
+  provider?: PaymentProviderEnum | null;
+  provider_checkout_id?: string | null;
+  provider_checkout_url?: string | null;
 }
 
 export interface PaymentSummary {
@@ -161,11 +162,20 @@ export interface ReservationWithPaymentSummary extends Reservation {
   payment_summary: PaymentSummary;
 }
 
-// Estado de la conexión de MercadoPago del tenant (OAuth) — nunca incluye tokens
-export interface MpConnectionStatus {
+// Pasarelas de pago que soporta la app. Debe coincidir con PaymentProviderEnum
+// del backend (y con el tipo payment_provider_enum de la base).
+export enum PaymentProviderEnum {
+  MERCADO_PAGO = 'mercadopago',
+}
+
+// Estado de la conexión de una pasarela del tenant (OAuth) — nunca incluye tokens.
+// GET /payment/providers devuelve una entrada por pasarela soportada.
+export interface PaymentProviderStatus {
+  provider: PaymentProviderEnum;
+  display_name: string;
   connected: boolean;
   is_active: boolean;
-  mp_user_id: string | null;
+  account_id: string | null;
   live_mode: boolean | null;
   expires_at: string | null;
 }

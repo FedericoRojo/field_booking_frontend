@@ -1,14 +1,18 @@
-import { authorizedFetch } from './authFetch';
-import { MpConnectionStatus } from '../models';
+import { PaymentProviderEnum, PaymentProviderStatus } from '../models';
+import { paymentProviderService } from './paymentProviderService';
 
+/**
+ * @deprecated Usar `paymentProviderService`, que trabaja con cualquier pasarela.
+ * Este envoltorio queda sólo para no romper importaciones existentes y fija
+ * MercadoPago como pasarela.
+ */
 export const mercadoPagoService = {
-  // Devuelve la URL de autorización de MercadoPago; el navegador debe
-  // navegar a ella (window.location.href), no es una llamada AJAX más.
   async getOAuthUrl(): Promise<{ url: string }> {
-    return authorizedFetch('/payment/mp/oauth/start', { method: 'GET' }) as Promise<{ url: string }>;
+    return paymentProviderService.getOAuthUrl(PaymentProviderEnum.MERCADO_PAGO);
   },
 
-  async getStatus(): Promise<MpConnectionStatus> {
-    return authorizedFetch('/payment/mp/status', { method: 'GET' }) as Promise<MpConnectionStatus>;
+  async getStatus(): Promise<PaymentProviderStatus | null> {
+    const statuses = await paymentProviderService.getStatuses();
+    return statuses.find((s) => s.provider === PaymentProviderEnum.MERCADO_PAGO) ?? null;
   },
 };

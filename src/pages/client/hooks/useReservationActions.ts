@@ -40,9 +40,9 @@ export function useReservationActions({
     if (!user) return;
     try {
       setLoading(true);
-      const { preferenceUrl } = await reservationService.retryPayment(id);
-      if (preferenceUrl) {
-        window.location.href = preferenceUrl;
+      const { checkoutUrl } = await reservationService.retryPayment(id);
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
       }
     } catch (error: any) {
       console.error(error);

@@ -16,7 +16,7 @@ export function PriceBreakdown({ price, depositPercentage }: PriceBreakdownProps
         <span className="text-2xl font-bold text-emerald-600">${depositAmount}</span>
       </div>
       <p className="text-xs text-stone-600 pt-1 border-t border-stone-100">
-        Serás redirigido a MercadoPago para pagar la seña.
+        Serás redirigido a la pasarela de pago para pagar la seña.
       </p>
       {price > 0 && (
         <div className="bg-white rounded-lg border border-stone-200 p-4 space-y-2">

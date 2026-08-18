@@ -51,7 +51,17 @@ export function generateBulkAvailabilities(
       const day = String(currentDate.getDate()).padStart(2, '0');
       const dateStr = `${year}-${month}-${day}`;
       const startDatetime = localDateTimeToUtcIso(dateStr, formData.startTime);
-      const endDatetime = localDateTimeToUtcIso(dateStr, formData.endTime);
+
+      // "00:00" means midnight = start of the next day
+      let endDateStr = dateStr;
+      if (formData.endTime === '00:00') {
+        const nextDay = addDays(currentDate, 1);
+        const ny = nextDay.getFullYear();
+        const nm = String(nextDay.getMonth() + 1).padStart(2, '0');
+        const nd = String(nextDay.getDate()).padStart(2, '0');
+        endDateStr = `${ny}-${nm}-${nd}`;
+      }
+      const endDatetime = localDateTimeToUtcIso(endDateStr, formData.endTime);
       
       for (const fieldId of formData.selectedFieldIds) {
         availabilities.push({

@@ -83,7 +83,7 @@ export default function BulkAvailabilityForm({ onClose, onSuccess }: Props) {
       showNotification('update', 'Cancha requerida', 'Seleccioná al menos una cancha.');
       return;
     }
-    if (formData.startTime >= formData.endTime) {
+    if (formData.endTime !== '00:00' && formData.startTime >= formData.endTime) {
       showNotification('update', 'Horario inválido', 'La hora de inicio debe ser anterior a la hora de fin.');
       return;
     }
